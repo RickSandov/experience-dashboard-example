@@ -22,6 +22,25 @@ const useStyles = makeStyles()(() => ({
     },
 }));
 
+// EDS DatePicker's `value` prop expects a Date instance; filter values are plain strings.
+const parseDateValue = (value) => {
+    if (!value) {
+        return null;
+    }
+    const [year, month, day] = value.split('-').map(Number);
+    return new Date(year, month - 1, day);
+};
+
+const formatDateValue = (date) => {
+    if (!date) {
+        return '';
+    }
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+};
+
 /**
  * DashboardFilterBar
  *
@@ -43,9 +62,10 @@ const DashboardFilterBar = ({ filters, values, onChange }) => {
         [onChange]
     );
 
+    // EDS DatePicker invokes `onDateChange(dateValue, event)`, not `onChange(event)`.
     const handleDateChange = useCallback(
         (key) => (dateValue) => {
-            onChange(key, dateValue);
+            onChange(key, formatDateValue(dateValue));
         },
         [onChange]
     );
@@ -84,8 +104,8 @@ const DashboardFilterBar = ({ filters, values, onChange }) => {
                             <DatePicker
                                 id={`filter-${key}`}
                                 label={label}
-                                value={value}
-                                onChange={handleDateChange(key)}
+                                value={parseDateValue(value)}
+                                onDateChange={handleDateChange(key)}
                             />
                         </div>
                     );
