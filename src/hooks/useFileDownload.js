@@ -1,9 +1,14 @@
 import { useMutation } from '@tanstack/react-query';
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
 import useEthosMutation from './useEthosMutation';
+
+const TRUSTED_URL_SCHEME = /^https?:\/\//i;
 
 function saveToBrowser(payload, fileName) {
     if (payload?.url) {
+        if (!TRUSTED_URL_SCHEME.test(payload.url)) {
+            throw new Error(`Refusing to open download URL with an untrusted scheme: ${payload.url}`);
+        }
         window.open(payload.url, '_blank', 'noopener');
         return;
     }
@@ -32,18 +37,27 @@ function saveToBrowser(payload, fileName) {
  * @param {number} [config.mockDelay=300] - simulated latency (ms) for the mock path
  */
 export default function useFileDownload({ url, mock = false, mockData, mockDelay = 300 } = {}) {
-    const liveMutation = useEthosMutation();
+    const fileNameRef = useRef();
+
+    // saveToBrowser must run as a hook-level onSuccess (not a per-call mutate() onSuccess):
+    // per-call onSuccess callbacks fire outside the mutation's error-handling try/catch, so a
+    // thrown validation error there would be swallowed instead of populating `error` below.
+    const liveMutation = useEthosMutation({
+        onSuccess: (data) => saveToBrowser(data, fileNameRef.current)
+    });
 
     const mockMutation = useMutation({
-        mutationFn: () => new Promise((resolve) => window.setTimeout(() => resolve(mockData), mockDelay))
+        mutationFn: () => new Promise((resolve) => window.setTimeout(() => resolve(mockData), mockDelay)),
+        onSuccess: (data) => saveToBrowser(data, fileNameRef.current)
     });
 
     const download = useCallback(
         (fileName) => {
+            fileNameRef.current = fileName;
             if (mock) {
-                mockMutation.mutate(undefined, { onSuccess: (data) => saveToBrowser(data, fileName) });
+                mockMutation.mutate();
             } else {
-                liveMutation.mutate({ url, method: 'GET' }, { onSuccess: (data) => saveToBrowser(data, fileName) });
+                liveMutation.mutate({ url, method: 'GET' });
             }
         },
         [mock, url, liveMutation, mockMutation]

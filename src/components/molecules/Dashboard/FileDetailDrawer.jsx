@@ -108,7 +108,7 @@ const FileDetailDrawer = ({
                 ) : (
                     <AdvancedTable
                         columns={columns}
-                        data={data?.rows}
+                        data={data?.rows ?? []}
                         initialState={{
                             columnVisibility: Object.fromEntries(
                                 defaultHiddenColumnKeys.map((key) => [key, false])

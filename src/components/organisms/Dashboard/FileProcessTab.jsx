@@ -64,10 +64,7 @@ const DownloadCell = ({ row, config, classes }) => {
                 <IconButton
                     aria-label={`Download ${fileName}`}
                     color="gray"
-                    onClick={(event) => {
-                        event.stopPropagation();
-                        download(fileName);
-                    }}
+                    onClick={() => download(fileName)}
                 >
                     <Download />
                 </IconButton>
