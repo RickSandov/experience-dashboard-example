@@ -6,6 +6,7 @@
   "license": "UNLICENSED",
   "scripts": {
     "lint": "npx eslint --ext .jsx,.js src",
+    "test:store": "node --test src/store/*.test.mjs",
     "build-dev": "webpack --progress --mode development --env verbose",
     "build-prod": "webpack --progress --mode production --env verbose",
     "deploy-dev": "webpack --progress --mode development --env verbose --env upload",
