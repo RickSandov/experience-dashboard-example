@@ -2,6 +2,8 @@ import applicationsFiles from '../../../../mocks/applicationsFiles';
 import applicationsFileDetail from '../../../../mocks/applicationsFileDetail';
 import fileDownload from '../../../../mocks/fileDownload';
 
+const nameCell = ({ row }) => `${row.original.firstName} ${row.original.lastName}`;
+
 export default {
   tab: 'applications',
   title: 'Applications Load',
@@ -52,8 +54,7 @@ export default {
   detailColumns: [
     { accessorKey: 'applicationId', header: 'Application ID', enableHiding: true },
     { accessorKey: 'refPersonId', header: 'Person ID', enableHiding: true },
-    { accessorKey: 'firstName', header: 'First Name', enableHiding: true },
-    { accessorKey: 'lastName', header: 'Last Name', enableHiding: true },
+    { id: 'name', header: 'Name', Cell: nameCell },
     { accessorKey: 'applTerm', header: 'Application Term', enableHiding: true },
     { accessorKey: 'status', header: 'Status', enableHiding: true },
     { accessorKey: 'applyStatus', header: 'Apply Status', enableHiding: true },
@@ -68,6 +69,8 @@ export default {
     { accessorKey: 'residence', header: 'Residence', enableHiding: true },
     { accessorKey: 'concentration', header: 'Concentration', enableHiding: true },
     { accessorKey: 'degree', header: 'Degree', enableHiding: true },
+    { accessorKey: 'detailCode1', header: 'Detail Code 1', enableHiding: true },
+    { accessorKey: 'detailCode2', header: 'Detail Code 2', enableHiding: true },
   ],
   defaultHiddenDetailColumnKeys: [
     'submittedOn',
@@ -80,5 +83,7 @@ export default {
     'residence',
     'concentration',
     'degree',
+    'detailCode1',
+    'detailCode2',
   ],
 };
