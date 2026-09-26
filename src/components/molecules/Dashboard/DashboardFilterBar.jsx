@@ -36,7 +36,7 @@ const useStyles = makeStyles()(() => ({
 const DashboardFilterBar = ({ filters, values, onChange }) => {
     const { classes } = useStyles();
 
-    const handleDropdownChange = useCallback(
+    const handleEventChange = useCallback(
         (key) => (event) => {
             onChange(key, event.target.value);
         },
@@ -44,15 +44,8 @@ const DashboardFilterBar = ({ filters, values, onChange }) => {
     );
 
     const handleDateChange = useCallback(
-        (key) => (event) => {
-            onChange(key, event.target.value);
-        },
-        [onChange]
-    );
-
-    const handleTextChange = useCallback(
-        (key) => (event) => {
-            onChange(key, event.target.value);
+        (key) => (dateValue) => {
+            onChange(key, dateValue);
         },
         [onChange]
     );
@@ -70,7 +63,7 @@ const DashboardFilterBar = ({ filters, values, onChange }) => {
                                 id={`filter-${key}`}
                                 label={label}
                                 value={value}
-                                onChange={handleDropdownChange(key)}
+                                onChange={handleEventChange(key)}
                             >
                                 <DropdownItem label="All" value="" />
                                 {options?.map((option) => (
@@ -87,27 +80,27 @@ const DashboardFilterBar = ({ filters, values, onChange }) => {
 
                 if (type === 'date') {
                     return (
-                        <FormControl key={key} className={classes.formControl}>
+                        <div key={key} className={classes.formControl}>
                             <DatePicker
                                 id={`filter-${key}`}
                                 label={label}
                                 value={value}
                                 onChange={handleDateChange(key)}
                             />
-                        </FormControl>
+                        </div>
                     );
                 }
 
                 if (type === 'text') {
                     return (
-                        <FormControl key={key} className={classes.formControl}>
+                        <div key={key} className={classes.formControl}>
                             <TextField
                                 id={`filter-${key}`}
                                 label={label}
                                 value={value}
-                                onChange={handleTextChange(key)}
+                                onChange={handleEventChange(key)}
                             />
-                        </FormControl>
+                        </div>
                     );
                 }
 
