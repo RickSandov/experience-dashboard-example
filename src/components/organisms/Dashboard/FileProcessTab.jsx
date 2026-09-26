@@ -5,6 +5,7 @@ import {
     Alert,
     IconButton,
     Typography,
+    TextLink,
     INLINE_VARIANT,
     makeStyles,
 } from '@ellucian/react-design-system/core';
@@ -29,6 +30,22 @@ const useStyles = makeStyles({ name: 'FileProcessTab' })(() => ({
         gap: spacing400,
     },
 }));
+
+// AdvancedTable's muiTableBodyRowProps is merged for-in against a plain object by the
+// EDS wrapper before forwarding to material-react-table, so a function value there is
+// silently dropped (confirmed by tracing path_design_system.js) — row-click must instead
+// be a normal onClick on an element rendered by a column Cell.
+const FileNameCell = ({ row, config, openDrawer }) => (
+    <TextLink
+        href="#"
+        onClick={(event) => {
+            event.preventDefault();
+            openDrawer(config.tab, row.original.fileName);
+        }}
+    >
+        {row.original.fileName}
+    </TextLink>
+);
 
 // Per-row download button. useFileDownload can't be called inside a .map() callback
 // (rules of hooks), so it lives in its own component used as an AdvancedTable Cell.
@@ -95,14 +112,23 @@ const FileProcessTab = ({ config }) => {
 
     const columns = useMemo(
         () => [
-            ...config.fileListColumns,
+            ...config.fileListColumns.map((column) =>
+                column.accessorKey === 'fileName'
+                    ? {
+                          ...column,
+                          Cell: ({ row }) => (
+                              <FileNameCell row={row} config={config} openDrawer={openDrawer} />
+                          ),
+                      }
+                    : column
+            ),
             {
                 id: 'download',
                 header: '',
                 Cell: ({ row }) => <DownloadCell row={row} config={config} classes={classes} />,
             },
         ],
-        [config, classes]
+        [config, classes, openDrawer]
     );
 
     const handleFilterChange = (key, value) => setFilter(config.tab, { [key]: value });
@@ -126,14 +152,7 @@ const FileProcessTab = ({ config }) => {
             ) : data?.length === 0 ? (
                 <Typography>No files match the current filters.</Typography>
             ) : (
-                <AdvancedTable
-                    columns={columns}
-                    data={data}
-                    muiTableBodyRowProps={({ row }) => ({
-                        onClick: () => openDrawer(config.tab, row.original.fileName),
-                        sx: { cursor: 'pointer' },
-                    })}
-                />
+                <AdvancedTable columns={columns} data={data} />
             )}
             <FileDetailDrawer
                 tab={config.tab}
