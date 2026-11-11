@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { MOCK_FILES, mockRowsFor } from './files.js';
 import { mockDownload } from './fileDownload.js';
 import { REDACTED_FIELDS } from '../domain/redaction.js';
+import appsHeader from '../domain/__fixtures__/appsHeader.js';
 import { APPLICATION_FIELD_GROUPS } from '../domain/applicationFieldGroups.js';
 import { matchDecision, matchDeposit } from '../domain/matchers.js';
 import { compareApplication } from '../domain/compareApplication.js';
@@ -39,14 +40,37 @@ test('rows of pending files are pending with no banner data', () => {
     }
 });
 
-test('no mock row or download carries a redacted field', () => {
+test('no mock row carries a redacted field', () => {
     for (const file of MOCK_FILES) {
         for (const row of mockRowsFor(file)) {
             assert.deepEqual(Object.keys(row.fileRow).filter((k) => REDACTED_FIELDS.includes(k)), [], file.fileName);
         }
-        const header = mockDownload(file.fileName).content.split('\n')[0];
-        assert.deepEqual(REDACTED_FIELDS.filter((field) => header.includes(`"${field}"`)), [], file.fileName);
     }
+});
+
+const csvCells = (line) => line.slice(1, -1).split('","');
+
+test('applications download keeps every original column in order, with redacted values blank (D10)', () => {
+    for (const file of filesOf('applications')) {
+        const [header, ...lines] = mockDownload(file.fileName).content.trim().split('\n');
+        assert.deepEqual(csvCells(header), appsHeader, file.fileName);
+        const redactedIndexes = REDACTED_FIELDS.map((field) => appsHeader.indexOf(field));
+        for (const line of lines) {
+            const cells = csvCells(line);
+            assert.equal(cells.length, appsHeader.length, file.fileName);
+            assert.deepEqual(redactedIndexes.map((index) => cells[index]), ['', ''], file.fileName);
+        }
+    }
+});
+
+test('applications download keeps the row values under their own columns', () => {
+    const [file] = filesOf('applications');
+    const [header, firstLine] = mockDownload(file.fileName).content.trim().split('\n');
+    const columns = csvCells(header);
+    const cells = csvCells(firstLine);
+    const [firstRow] = mockRowsFor(file);
+    assert.equal(cells[columns.indexOf('sisId')], firstRow.fileRow.sisId);
+    assert.equal(cells[columns.indexOf('intendedMajor')], firstRow.fileRow.intendedMajor);
 });
 
 test('processed rows cover every known result status plus an unknown one', () => {

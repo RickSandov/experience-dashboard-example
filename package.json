@@ -6,8 +6,8 @@
   "license": "UNLICENSED",
   "scripts": {
     "lint": "npx eslint --ext .jsx,.js src",
-    "test:store": "node --test src/store/*.test.mjs",
-    "test:domain": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test src/domain/*.test.mjs src/mocks/*.test.mjs",
+    "test:store": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test src/store/*.test.mjs",
+    "test:domain": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test 'src/**/*.test.mjs'",
     "build-dev": "webpack --progress --mode development --env verbose",
     "build-prod": "webpack --progress --mode production --env verbose",
     "deploy-dev": "webpack --progress --mode development --env verbose --env upload",

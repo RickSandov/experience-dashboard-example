@@ -2,38 +2,32 @@ import { useMutation } from '@tanstack/react-query';
 import { useCallback, useRef } from 'react';
 import useEthosMutation from './useEthosMutation';
 
-const TRUSTED_URL_SCHEME = /^https?:\/\//i;
-
+// The download pipeline returns { fileName, contentType, content } (OpenAPI
+// slate-banner-file-download); anything else is surfaced as an error.
 function saveToBrowser(payload, fileName) {
-    if (payload?.url) {
-        if (!TRUSTED_URL_SCHEME.test(payload.url)) {
-            throw new Error(`Refusing to open download URL with an untrusted scheme: ${payload.url}`);
-        }
-        window.open(payload.url, '_blank', 'noopener');
-        return;
+    if (typeof payload?.content !== 'string') {
+        throw new Error('Download response has no file content.');
     }
-
-    if (payload?.content !== undefined) {
-        const blob = new window.Blob([payload.content], { type: payload.contentType || 'text/plain' });
-        const objectUrl = window.URL.createObjectURL(blob);
-        const anchor = document.createElement('a');
-        anchor.href = objectUrl;
-        anchor.download = fileName;
-        document.body.appendChild(anchor);
-        anchor.click();
-        anchor.remove();
-        window.URL.revokeObjectURL(objectUrl);
-    }
+    const blob = new window.Blob([payload.content], { type: payload.contentType || 'text/plain' });
+    const objectUrl = window.URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = objectUrl;
+    anchor.download = payload.fileName || fileName;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    window.URL.revokeObjectURL(objectUrl);
 }
 
 /**
- * Triggers a browser file download, either via a live GET request or mock fixture data.
+ * Triggers a browser file download, either via a live GET request or mock data.
  * Both the live and mock mutations are called unconditionally on every render (rules of hooks);
  * only which mutation `download` invokes is conditional on `mock`.
  * @param {object} [config]
  * @param {string} [config.url] - resource path/URL to GET when `mock` is false
  * @param {boolean} [config.mock=false] - resolve `mockData` instead of calling the live endpoint
- * @param {*} [config.mockData] - value resolved by the mock path when `mock` is true
+ * @param {*|(() => *)} [config.mockData] - payload resolved by the mock path; a function is
+ *   called at download time
  * @param {number} [config.mockDelay=300] - simulated latency (ms) for the mock path
  */
 export default function useFileDownload({ url, mock = false, mockData, mockDelay = 300 } = {}) {
@@ -47,7 +41,13 @@ export default function useFileDownload({ url, mock = false, mockData, mockDelay
     });
 
     const mockMutation = useMutation({
-        mutationFn: () => new Promise((resolve) => window.setTimeout(() => resolve(mockData), mockDelay)),
+        mutationFn: () => new Promise((resolve, reject) => window.setTimeout(() => {
+            try {
+                resolve(typeof mockData === 'function' ? mockData() : mockData);
+            } catch (error) {
+                reject(error);
+            }
+        }, mockDelay)),
         onSuccess: (data) => saveToBrowser(data, fileNameRef.current)
     });
 

@@ -1,20 +1,15 @@
 import { create } from 'zustand';
+import { initialDashboardState, withActiveTab, withFilter, withOffset } from './dashboardState.js';
 
+/**
+ * Dashboard UI state: active tab plus per-type list filters and page (spec § State).
+ * Transitions live in dashboardState.js, where they are tested.
+ */
 const useDashboardStore = create((set) => ({
-    activeTab: 'applications',
-    filters: {
-        applications: { levelCode: '', status: '' },
-        apply: { status: '', source: '', externalId: '', email: '' },
-        personId: { status: '', dateFrom: '', dateTo: '' },
-        decisions: { levelCode: '', status: '' },
-    },
-    drawer: { open: false, tab: null, fileName: null },
-    setActiveTab: (tab) => set({ activeTab: tab }),
-    setFilter: (tab, patch) => set((state) => ({
-        filters: { ...state.filters, [tab]: { ...state.filters[tab], ...patch } },
-    })),
-    openDrawer: (tab, fileName) => set({ drawer: { open: true, tab, fileName } }),
-    closeDrawer: () => set({ drawer: { open: false, tab: null, fileName: null } }),
+    ...initialDashboardState(),
+    setActiveTab: (type) => set((state) => withActiveTab(state, type)),
+    setFilter: (type, patch) => set((state) => withFilter(state, type, patch)),
+    setOffset: (type, offset) => set((state) => withOffset(state, type, offset)),
 }));
 
 export default useDashboardStore;
