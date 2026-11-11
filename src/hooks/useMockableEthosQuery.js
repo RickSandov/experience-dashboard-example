@@ -9,7 +9,9 @@ import useEthosQuery from './useEthosQuery';
  * @param {string} url - resource path/URL passed to useEthosQuery
  * @param {object} [options]
  * @param {boolean} [options.mock=false] - return mock data instead of calling the live endpoint
- * @param {*} [options.mockData] - value resolved by the mock query when `mock` is true
+ * @param {*|(() => *)} [options.mockData] - value resolved by the mock query when `mock` is true;
+ *   a function is called at query time (so it can page/filter with the current params), and
+ *   an error it throws rejects the query like a failed request
  * @param {number} [options.mockDelay=300] - simulated latency (ms) for the mock query
  */
 export default function useMockableEthosQuery(queryKey, url, { mock = false, mockData, mockDelay = 300, ...options } = {}) {
@@ -17,7 +19,13 @@ export default function useMockableEthosQuery(queryKey, url, { mock = false, moc
 
     const mockQuery = useQuery({
         queryKey,
-        queryFn: () => new Promise((resolve) => window.setTimeout(() => resolve(mockData), mockDelay)),
+        queryFn: () => new Promise((resolve, reject) => window.setTimeout(() => {
+            try {
+                resolve(typeof mockData === 'function' ? mockData() : mockData);
+            } catch (error) {
+                reject(error);
+            }
+        }, mockDelay)),
         ...options,
         enabled: mock && (options.enabled ?? true)
     });
