@@ -14,4 +14,10 @@ export default makeFileTypeConfig({
         fileRowColumn('releaseDate', 'Release date'),
     ],
     matchRow: (row) => matchDeposit(row.fileRow, row.bannerData),
+    bannerRecords: (row) => row.bannerData ?? [],
+    // Shown first; any other deposit field follows.
+    bannerRecordColumns: [
+        'receiptNumber', 'termCode', 'detailCodeDeposit', 'amount', 'releaseDate', 'depositBalance',
+        'detailCodePayment', 'desc', 'effectiveDate', 'entryDate', 'autoReleaseInd', 'acctFeedInd', 'createSource',
+    ],
 });

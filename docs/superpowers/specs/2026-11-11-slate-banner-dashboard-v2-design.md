@@ -119,14 +119,10 @@ tab is always Banner.**
   - Institution fields: instFlag1–10, instData1–20
   - **Other**: any key not listed above, so new Slate columns are never hidden
 
-**Decisions:** a Banner tab with every SARADAP record. The matched or
-candidate records are highlighted; the file row's key and value pairs are shown
-above.
-
-**Deposits:** the same layout, with every deposit record.
-
-**Banner IDs:** the file row (Banner ID, Slate ID, Net ID). If `bannerData` is
-present, it is rendered as key and value pairs (D12).
+**Decisions, deposits, Banner IDs:** no tabs (few fields). A Banner section comes
+first: every SARADAP record or deposit, each field as a column, with a leading Match
+column marking the matched record or the candidates (Banner IDs: `bannerData` as key
+and value pairs, or why there is none). The file row follows as key and value pairs.
 
 ### Matchers (`src/domain/matchers.js`, pure)
 

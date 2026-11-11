@@ -26,9 +26,11 @@ export const fileRowColumn = (id, header) => ({ id, header, value: (row) => row.
 
 /**
  * Builds the config that drives the list, file and row pages for one file type.
- * @param {{ type: string, title: string, rowsPipeline: string, rowColumns: object[], matchRow?: (row: object) => { status: string, indexes: number[] } }} spec
+ * `bannerRecords`/`bannerRecordColumns` are set only for types whose Banner data is a list
+ * of records (decisions, deposits); the row page renders every record.
+ * @param {{ type: string, title: string, rowsPipeline: string, rowColumns: object[], matchRow?: (row: object) => { status: string, indexes: number[] }, bannerRecords?: (row: object) => object[], bannerRecordColumns?: string[] }} spec
  */
-export function makeFileTypeConfig({ type, title, rowsPipeline, rowColumns, matchRow }) {
+export function makeFileTypeConfig({ type, title, rowsPipeline, rowColumns, matchRow, bannerRecords, bannerRecordColumns }) {
     const columns = [ROW_NUMBER_COLUMN, ...rowColumns, RESULT_COLUMN];
     if (matchRow) columns.push({ ...MATCH_COLUMN, value: (row) => matchRow(row).status });
 
@@ -37,6 +39,8 @@ export function makeFileTypeConfig({ type, title, rowsPipeline, rowColumns, matc
         title,
         rowColumns: Object.freeze(columns),
         matchRow,
+        bannerRecords,
+        bannerRecordColumns: bannerRecordColumns ? Object.freeze(bannerRecordColumns) : undefined,
         listUrl: ({ status, receivedFrom, receivedTo, fileName, offset, limit }) => withQuery(FILES_PIPELINE, [
             ['type', type], ['status', status], ['receivedFrom', receivedFrom], ['receivedTo', receivedTo],
             ['fileName', fileName], ['offset', offset], ['limit', limit],

@@ -13,4 +13,11 @@ export default makeFileTypeConfig({
         fileRowColumn('decisionDate', 'Decision date'),
     ],
     matchRow: (row) => matchDecision(row.fileRow, row.bannerData?.SARADAP),
+    bannerRecords: (row) => row.bannerData?.SARADAP ?? [],
+    // Shown first; any other SARADAP field follows.
+    bannerRecordColumns: [
+        'applNo', 'termCodeEntry', 'sarappdApdcCode', 'stvapdcDesc', 'apstCode', 'stvapstDesc',
+        'applDate', 'admtCode', 'stvadmtDesc', 'stypCode', 'stvstypDesc', 'resdCode', 'stvresdDesc',
+        'fullPartInd', 'fullpartDesc', 'reqDocInd',
+    ],
 });

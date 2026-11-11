@@ -113,3 +113,22 @@ test('mock handlers answer with the contract shapes for their type', () => {
 test('mock is on for every endpoint until the pipelines exist', () => {
     for (const type of TYPE_ORDER) assert.deepEqual(CONFIGS[type].mock, { list: true, rows: true, download: true }, type);
 });
+
+test('decisions and deposits expose their Banner records as a list, empty without Banner data', () => {
+    const [decision] = rowsOf('decisions_20261104.csv');
+    assert.equal(CONFIGS.decisions.bannerRecords(decision), decision.bannerData.SARADAP);
+    const [deposit] = rowsOf('deposits_20261106.csv');
+    assert.equal(CONFIGS.deposits.bannerRecords(deposit), deposit.bannerData);
+    assert.deepEqual(CONFIGS.decisions.bannerRecords({ bannerData: null }), []);
+    assert.deepEqual(CONFIGS.deposits.bannerRecords({ bannerData: null }), []);
+});
+
+test('Banner record columns start with the fields the matchers compare', () => {
+    assert.deepEqual(CONFIGS.decisions.bannerRecordColumns.slice(0, 3), ['applNo', 'termCodeEntry', 'sarappdApdcCode']);
+    assert.deepEqual(CONFIGS.deposits.bannerRecordColumns.slice(0, 5), ['receiptNumber', 'termCode', 'detailCodeDeposit', 'amount', 'releaseDate']);
+});
+
+test('applications and bannerIds have no Banner record list', () => {
+    assert.equal(CONFIGS.applications.bannerRecords, undefined);
+    assert.equal(CONFIGS.bannerIds.bannerRecords, undefined);
+});
