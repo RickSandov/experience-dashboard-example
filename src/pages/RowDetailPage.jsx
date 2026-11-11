@@ -17,6 +17,7 @@ import DashboardBreadcrumbs from '../components/molecules/Dashboard/DashboardBre
 import StatusBadge from '../components/molecules/Dashboard/StatusBadge';
 import KeyValueTable from '../components/organisms/RowDetail/KeyValueTable';
 import BannerRecordsTable from '../components/organisms/RowDetail/BannerRecordsTable';
+import ApplicationFieldTabs from '../components/organisms/RowDetail/ApplicationFieldTabs';
 import { emptyBannerMessage, keyValueEntries, rowAlert } from '../domain/rowDetail';
 import { decodeSegment } from './routes';
 
@@ -71,7 +72,7 @@ const BannerSection = ({ config, row, classes }) => {
  * RowDetailPage — /files/:type/:fileName/rows/:rowNumber (spec § RowDetailPage)
  *
  * Result status and alert, then the Banner data (first) and the file row. Applications
- * get their tabbed layout in a later unit; until then they use the generic sections.
+ * have too many fields for one list, so they use tabs (Banner first, then field groups).
  */
 const RowDetailPage = () => {
     const { classes } = useStyles();
@@ -130,10 +131,16 @@ const RowDetailPage = () => {
                                 <StatusBadge status={row.result?.status} />
                             </div>
                             {alert ? <Alert alertType={alert.alertType} variant={INLINE_VARIANT} open text={alert.text} /> : null}
-                            <Typography variant="h3">Banner</Typography>
-                            <BannerSection config={config} row={row} classes={classes} />
-                            <Typography variant="h3">File row</Typography>
-                            <KeyValueTable entries={keyValueEntries(row.fileRow)} label="File row" />
+                            {config.type === 'applications' ? (
+                                <ApplicationFieldTabs key={`${fileName}#${row.rowNumber}`} row={row} />
+                            ) : (
+                                <>
+                                    <Typography variant="h3">Banner</Typography>
+                                    <BannerSection config={config} row={row} classes={classes} />
+                                    <Typography variant="h3">File row</Typography>
+                                    <KeyValueTable entries={keyValueEntries(row.fileRow)} label="File row" />
+                                </>
+                            )}
                         </>
                     )}
                 </div>
