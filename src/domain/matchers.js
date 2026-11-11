@@ -53,3 +53,8 @@ export function matchDeposit(fileRow, deposits) {
             && datePart(record.releaseDate) === datePart(fileRow.releaseDate),
     );
 }
+
+const MATCH_LABELS = Object.freeze({ matched: 'Matched', candidates: 'Candidates', none: 'No match' });
+
+/** Display label for a matcher status; an unknown status is shown as is. */
+export const matchLabel = (status) => (Object.hasOwn(MATCH_LABELS, status ?? '') ? MATCH_LABELS[status] : String(status));

@@ -63,7 +63,9 @@ admission applications, decisions and deposits.
 | `/files/:type/:fileName/rows/:rowNumber` | `RowDetailPage` | Dashboard › {Type} › {fileName} › Row {n} |
 
 `:type` ∈ `applications | bannerIds | decisions | deposits`. `fileName` is
-URL-encoded. The "{Type}" crumb goes back to `/` with that tab active (active
+encoded with `encodeSegment` (`src/pages/routes.js`): `encodeURIComponent` with `~` in
+place of `%`, because history v4 runs `decodeURI` on pathnames and would corrupt names
+like `a%2Fb.csv`. The "{Type}" crumb goes back to `/` with that tab active (active
 tab is stored in Zustand).
 
 ### DashboardPage

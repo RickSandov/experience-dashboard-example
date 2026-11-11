@@ -65,3 +65,8 @@ test('deposit: two exact deposits are candidates', () => {
 test('deposit: null list is none', () => {
     assert.deepEqual(matchDeposit(depositRow, null), { status: 'none', indexes: [] });
 });
+
+test('matchLabel names each match status for display', async () => {
+    const { matchLabel } = await import('./matchers.js');
+    assert.deepEqual(['matched', 'candidates', 'none', 'weird'].map(matchLabel), ['Matched', 'Candidates', 'No match', 'weird']);
+});

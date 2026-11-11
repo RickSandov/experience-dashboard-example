@@ -173,7 +173,7 @@ like the backend.
 - `DashboardBreadcrumbs({type,fileName,rowNumber?})`
 
 **Invariants:**
-- `fileName` goes through `encodeURIComponent`.
+- Path segments go through `encodeSegment` / `decodeSegment` (no `%` in the path; history v4 decodes pathnames).
 - `q` and `offset` live in the URL query.
 - The type crumb sets `activeTab`.
 - An unknown `:type` shows an error `Alert`.

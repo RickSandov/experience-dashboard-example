@@ -1,4 +1,5 @@
 import { useCallback } from 'react';
+import { useHistory } from 'react-router-dom';
 import {
     Alert,
     CircularProgress,
@@ -10,6 +11,7 @@ import {
     TableCell,
     TableHead,
     TableRow,
+    TextLink,
     Typography,
     makeStyles,
 } from '@ellucian/react-design-system/core';
@@ -18,6 +20,8 @@ import { spacing400 } from '@ellucian/react-design-system/core/styles/tokens';
 import useDashboardStore from '../../../store/useDashboardStore';
 import useMockableEthosQuery from '../../../hooks/useMockableEthosQuery';
 import { pageView } from '../../../domain/pagination';
+import { formatDateTime, displayValue } from '../../../domain/format';
+import { filePath } from '../../../pages/routes';
 import DashboardFilterBar from '../../molecules/Dashboard/DashboardFilterBar';
 import DownloadFileButton from '../../molecules/Dashboard/DownloadFileButton';
 import StatusBadge from '../../molecules/Dashboard/StatusBadge';
@@ -36,9 +40,6 @@ const FILTER_FIELDS = [
     { key: 'receivedTo', label: 'Received to', type: 'date' },
     { key: 'fileName', label: 'File name', type: 'text' },
 ];
-
-const EMPTY_VALUE = '—';
-const formatDateTime = (iso) => (iso ? new Date(iso).toLocaleString() : EMPTY_VALUE);
 
 const useStyles = makeStyles({ name: 'FileListPanel' })(() => ({
     container: {
@@ -63,6 +64,7 @@ const useStyles = makeStyles({ name: 'FileListPanel' })(() => ({
  */
 const FileListPanel = ({ config }) => {
     const { classes } = useStyles();
+    const history = useHistory();
     const filters = useDashboardStore((state) => state.filters[config.type]);
     const setFilter = useDashboardStore((state) => state.setFilter);
     const setOffset = useDashboardStore((state) => state.setOffset);
@@ -113,11 +115,21 @@ const FileListPanel = ({ config }) => {
                             <TableBody>
                                 {files.map((file) => (
                                     <TableRow key={file.fileName}>
-                                        <TableCell component="th" scope="row">{file.fileName}</TableCell>
+                                        <TableCell component="th" scope="row">
+                                            <TextLink
+                                                href={history.createHref({ pathname: filePath(config.type, file.fileName) })}
+                                                onClick={(event) => {
+                                                    event.preventDefault();
+                                                    history.push(filePath(config.type, file.fileName));
+                                                }}
+                                            >
+                                                {file.fileName}
+                                            </TextLink>
+                                        </TableCell>
                                         <TableCell>{formatDateTime(file.receivedAt)}</TableCell>
                                         <TableCell>{formatDateTime(file.processedAt)}</TableCell>
                                         <TableCell><StatusBadge status={file.status} /></TableCell>
-                                        <TableCell>{file.totalRows ?? EMPTY_VALUE}</TableCell>
+                                        <TableCell>{displayValue(file.totalRows)}</TableCell>
                                         <TableCell>
                                             <DownloadFileButton config={config} fileName={file.fileName} />
                                         </TableCell>
