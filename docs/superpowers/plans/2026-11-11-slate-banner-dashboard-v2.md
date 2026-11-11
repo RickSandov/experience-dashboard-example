@@ -67,7 +67,7 @@ like the backend.
 - `matchDecision(fileRow, saradapList)` and `matchDeposit(fileRow, deposits)`
   → `{ status: 'matched'|'candidates'|'none', indexes }`
 - `compareApplication(fileRow, banner) → {field,label,fileValue,bannerValue,differs}[]`
-- `resultStatusView(status) → {label,chipColor}`
+- `resultStatusView(status) → {label,tone}` (tone = success|warning|error|info|neutral; the EDS Chip example has no color prop, so the UI maps tone to styling)
 
 **Invariants:**
 - The rules are exactly those in spec § Matchers.
