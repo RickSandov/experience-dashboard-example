@@ -1,5 +1,7 @@
 # Slate-Banner File Dashboard Implementation Plan
 
+> **Superseded** by [2026-11-11-slate-banner-dashboard-v2.md](2026-11-11-slate-banner-dashboard-v2.md).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Build a 4-tab dashboard page (Applications Load, Apply Applications, Person-ID File, Decisions) that lets Slate-Banner administrators view, filter, and drill into file/record processing status, backed by mock fixtures until the real endpoints exist.

@@ -1,7 +1,7 @@
 # Slate-Banner File Dashboard — Design Spec
 
 Date: 2026-09-25
-Status: Approved for planning
+Status: Superseded by 2026-11-11-slate-banner-dashboard-v2-design.md
 
 ## 1. Purpose & Context
 

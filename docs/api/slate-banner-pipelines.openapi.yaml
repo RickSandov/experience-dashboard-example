@@ -1,0 +1,348 @@
+openapi: 3.0.3
+info:
+  title: Slate-Banner Dashboard Pipelines
+  version: 0.1.0
+  description: |
+    Read-only pipelines consumed by the Slate-Banner dashboard extension.
+    Pipeline names are provisional. Rules that apply to every endpoint:
+    - Never return `ssn` or `birthdate` (in fileRow, bannerData, or downloads).
+    - Rows of a `pending` file: `bannerData: null`, `result.status: pending`, no Banner calls.
+    - Banner lookups happen only for the rows in the requested page.
+    - `q` filters on fileRow BEFORE any Banner call.
+    Spec: docs/superpowers/specs/2026-11-11-slate-banner-dashboard-v2-design.md
+
+paths:
+  /slate-banner-files:
+    get:
+      summary: List files of one type (metadata only, no Banner calls)
+      parameters:
+        - { name: type, in: query, required: true, schema: { $ref: '#/components/schemas/FileType' } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/FileStatus' } }
+        - { name: receivedFrom, in: query, schema: { type: string, format: date }, description: inclusive }
+        - { name: receivedTo, in: query, schema: { type: string, format: date }, description: inclusive }
+        - { name: fileName, in: query, schema: { type: string }, description: case-insensitive contains }
+        - $ref: '#/components/parameters/offset'
+        - $ref: '#/components/parameters/limit'
+      responses:
+        '200':
+          description: Files sorted by receivedAt desc
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [total, offset, limit, data]
+                properties:
+                  total: { type: integer }
+                  offset: { type: integer }
+                  limit: { type: integer }
+                  data: { type: array, items: { $ref: '#/components/schemas/FileSummary' } }
+        '400': { $ref: '#/components/responses/Error' }
+
+  /slate-applications-pipeline:
+    get:
+      summary: Rows of an applications file with the Banner admission application
+      parameters: &rowParams
+        - { name: fileName, in: query, required: true, schema: { type: string } }
+        - { name: q, in: query, schema: { type: string }, description: 'matches sisId, refPersonId/refId, applicationId, firstName, lastName (case-insensitive contains)' }
+        - $ref: '#/components/parameters/offset'
+        - $ref: '#/components/parameters/limit'
+        - { name: rowNumber, in: query, schema: { type: integer, minimum: 1 }, description: 'return only this row; offset/limit ignored' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/FileRowsEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          allOf:
+                            - $ref: '#/components/schemas/RowEnvelope'
+                            - type: object
+                              properties:
+                                fileRow: { $ref: '#/components/schemas/ApplicationFileRow' }
+                                bannerData:
+                                  nullable: true
+                                  allOf: [{ $ref: '#/components/schemas/BannerAdmissionApplication' }]
+        '404': { $ref: '#/components/responses/Error' }
+
+  /slate-bannerids-pipeline:
+    get:
+      summary: Rows of a Banner IDs file (Banner -> Slate). bannerData shape not defined yet (optional, generic)
+      parameters: *rowParams
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/FileRowsEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          allOf:
+                            - $ref: '#/components/schemas/RowEnvelope'
+                            - type: object
+                              properties:
+                                fileRow: { $ref: '#/components/schemas/BannerIdFileRow' }
+                                bannerData: { type: object, nullable: true, additionalProperties: true }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /slate-decisions-pipeline:
+    get:
+      summary: Rows of a decisions file with ALL of the person's SARADAP records
+      parameters: *rowParams
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/FileRowsEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          allOf:
+                            - $ref: '#/components/schemas/RowEnvelope'
+                            - type: object
+                              properties:
+                                fileRow: { $ref: '#/components/schemas/DecisionFileRow' }
+                                bannerData:
+                                  type: object
+                                  nullable: true
+                                  properties:
+                                    SARADAP: { type: array, items: { $ref: '#/components/schemas/Saradap' } }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /slate-deposits-pipeline:
+    get:
+      summary: Rows of a deposits file with ALL of the person's deposits
+      parameters: *rowParams
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/FileRowsEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          allOf:
+                            - $ref: '#/components/schemas/RowEnvelope'
+                            - type: object
+                              properties:
+                                fileRow: { $ref: '#/components/schemas/DepositFileRow' }
+                                bannerData:
+                                  type: array
+                                  nullable: true
+                                  items: { $ref: '#/components/schemas/BannerDeposit' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /slate-banner-file-download:
+    get:
+      summary: Original file content with ssn and birthdate values blanked in every row (headers and column order kept)
+      parameters:
+        - { name: type, in: query, required: true, schema: { $ref: '#/components/schemas/FileType' } }
+        - { name: fileName, in: query, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [fileName, contentType, content]
+                properties:
+                  fileName: { type: string }
+                  contentType: { type: string, example: text/csv }
+                  content: { type: string, description: raw file text }
+        '404': { $ref: '#/components/responses/Error' }
+
+components:
+  parameters:
+    offset: { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+    limit: { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 25 } }
+
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [message]
+            properties:
+              message: { type: string }
+
+  schemas:
+    FileType: { type: string, enum: [applications, bannerIds, decisions, deposits] }
+    FileStatus: { type: string, enum: [pending, processed] }
+    RowResultStatus:
+      type: string
+      enum: [pending, processed, notFound, mismatch, error]
+      description: 'Set by the backend. UI renders unknown values as a neutral chip.'
+
+    FileSummary:
+      type: object
+      required: [fileName, type, status, receivedAt]
+      properties:
+        fileName: { type: string }
+        type: { $ref: '#/components/schemas/FileType' }
+        status: { $ref: '#/components/schemas/FileStatus' }
+        receivedAt: { type: string, format: date-time }
+        processedAt: { type: string, format: date-time, nullable: true }
+        totalRows: { type: integer, nullable: true, description: data rows excluding header; null if not cheap to compute }
+
+    FileRowsEnvelope:
+      type: object
+      required: [file, total, offset, limit, data]
+      properties:
+        file: { $ref: '#/components/schemas/FileSummary' }
+        total: { type: integer, description: rows matching q (whole file) }
+        offset: { type: integer }
+        limit: { type: integer }
+
+    RowEnvelope:
+      type: object
+      required: [rowNumber, fileRow, bannerData, result]
+      properties:
+        rowNumber: { type: integer, minimum: 1, description: 1-based position in the file, header excluded; stable }
+        result:
+          type: object
+          required: [status]
+          properties:
+            status: { $ref: '#/components/schemas/RowResultStatus' }
+            message: { type: string, nullable: true }
+
+    ApplicationFileRow:
+      type: object
+      description: |
+        Every column of the Slate applications CSV (about 154 after redaction) as strings,
+        keyed by header name. MUST NOT include ssn or birthdate.
+        Columns the UI uses in the table: sisId, refPersonId, applicationId, firstName,
+        lastName, applTerm, academicProgram, intendedMajor, level.
+      additionalProperties: { type: string }
+
+    BannerAdmissionApplication:
+      type: object
+      properties:
+        id: { type: string }
+        admissionApplicationsId: { type: string }
+        bannerId: { type: string }
+        applicationNumber: { type: string }
+        applicationTermCode: { type: string }
+        applicationStatusCode: { type: string }
+        applicationStatusDate: { type: string, format: date }
+        applicationDecisionCode: { type: string, nullable: true }
+        applicationDecisionDate: { type: string, format: date, nullable: true }
+        admitCode: { type: string }
+        studentTypeCode: { type: string }
+        residencyCode: { type: string }
+        outstandingRequirement: { type: string }
+        curricula:
+          type: array
+          items:
+            type: object
+            properties:
+              priorityNo: { type: string }
+              curriculaTermCode: { type: string }
+              termCodeCatalog: { type: string }
+              levelCode: { type: string }
+              levelDesc: { type: string }
+              campusCode: { type: string }
+              campusDesc: { type: string }
+              collegeCode: { type: string }
+              collegeDesc: { type: string }
+              degreeCode: { type: string }
+              degreeDesc: { type: string }
+              program: { type: string }
+              programDesc: { type: string }
+              fieldsOfStudy:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    fieldOfStudyType: { type: string, example: MAJOR }
+                    fieldOfStudyCode: { type: string }
+                    fieldOfStudyDesc: { type: string }
+                    fieldOfStudyPriorityNo: { type: string }
+                    fieldOfStudyTermCode: { type: string }
+                    departmentCode: { type: string }
+                    departmentDesc: { type: string }
+
+    BannerIdFileRow:
+      type: object
+      properties:
+        sisId: { type: string, description: Banner ID }
+        refId: { type: string, description: Slate ID }
+        netId: { type: string }
+
+    DecisionFileRow:
+      type: object
+      properties:
+        sisId: { type: string }
+        refId: { type: string }
+        term: { type: string }
+        decisionDate: { type: string, example: '20261110' }
+        decisionCode: { type: string }
+
+    Saradap:
+      type: object
+      properties:
+        applNo: { type: string }
+        applDate: { type: string }
+        termCodeEntry: { type: string }
+        apstCode: { type: string }
+        stvapstDesc: { type: string }
+        sarappdApdcCode: { type: string }
+        stvapdcDesc: { type: string }
+        admtCode: { type: string }
+        stvadmtDesc: { type: string }
+        stypCode: { type: string }
+        stvstypDesc: { type: string }
+        resdCode: { type: string }
+        stvresdDesc: { type: string }
+        fullPartInd: { type: string }
+        fullpartDesc: { type: string }
+        reqDocInd: { type: string }
+
+    DepositFileRow:
+      type: object
+      properties:
+        sisId: { type: string }
+        applTerm: { type: string }
+        amount: { type: string, example: '500.0000' }
+        releaseDate: { type: string, format: date }
+        detailCodePayment: { type: string }
+        detailCodeDeposit: { type: string }
+
+    BannerDeposit:
+      type: object
+      properties:
+        receiptNumber: { type: string }
+        termCode: { type: string }
+        amount: { type: string }
+        depositBalance: { type: string }
+        detailCodeDeposit: { type: string }
+        detailCodePayment: { type: string }
+        desc: { type: string }
+        effectiveDate: { type: string }
+        entryDate: { type: string }
+        releaseDate: { type: string }
+        autoReleaseInd: { type: string }
+        acctFeedInd: { type: string }
+        createSource: { type: string }
