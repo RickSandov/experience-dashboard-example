@@ -17,19 +17,21 @@ const day = (iso) => String(iso ?? '').slice(0, 10);
 /**
  * GET slate-banner-files
  * @param {object[]} files - FileSummary[]
- * @param {{ type: string, status?: string, receivedFrom?: string, receivedTo?: string, fileName?: string, offset?: number, limit?: number }} params
+ * @param {{ type: string, levelCode?: string, status?: string, receivedFrom?: string, receivedTo?: string, fileName?: string, order?: 'asc'|'desc', offset?: number, limit?: number }} params
  * @returns {{ total: number, offset: number, limit: number, data: object[] }}
  */
 export function pageFiles(files, params) {
-    const { type, status, receivedFrom, receivedTo, fileName } = params;
+    const { type, levelCode, status, receivedFrom, receivedTo, fileName, order } = params;
+    const direction = order === 'asc' ? 1 : -1;
     const page = toPage(params);
     const matches = files
         .filter((file) => file.type === type)
+        .filter((file) => !levelCode || file.levelCode === levelCode)
         .filter((file) => !status || file.status === status)
         .filter((file) => !receivedFrom || day(file.receivedAt) >= receivedFrom)
         .filter((file) => !receivedTo || day(file.receivedAt) <= receivedTo)
         .filter((file) => !fileName || lower(file.fileName).includes(lower(fileName)))
-        .sort((a, b) => b.receivedAt.localeCompare(a.receivedAt));
+        .sort((a, b) => direction * a.receivedAt.localeCompare(b.receivedAt));
     return { total: matches.length, ...page, data: matches.slice(page.offset, page.offset + page.limit) };
 }
 

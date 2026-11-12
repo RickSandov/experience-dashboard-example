@@ -16,6 +16,22 @@ test('one config per file type, in tab order', () => {
     for (const type of FILE_TYPES) assert.equal(CONFIGS[type].type, type);
 });
 
+test('listUrl sends the level code and sort order when set', () => {
+    assert.deepEqual(parse(CONFIGS.deposits.listUrl({ ...FILTERS, levelCode: 'GR', order: 'asc' })).params, {
+        type: 'deposits', levelCode: 'GR', order: 'asc', offset: '0', limit: '25',
+    });
+});
+
+test('mock list honours the level code filter', () => {
+    const files = CONFIGS.applications.mockList({ ...FILTERS, levelCode: 'GR' }).data;
+    assert.ok(files.length > 0);
+    assert.ok(files.every((file) => file.levelCode === 'GR'));
+});
+
+test('only Banner IDs rows hide the Banner data section', () => {
+    assert.deepEqual(TYPE_ORDER.filter((type) => !CONFIGS[type].showBannerData), ['bannerIds']);
+});
+
 test('row pipelines follow the OpenAPI names', () => {
     assert.deepEqual(TYPE_ORDER.map((type) => parse(CONFIGS[type].rowsUrl('f.csv', {})).path), [
         '/slate-applications-pipeline', '/slate-bannerids-pipeline', '/slate-decisions-pipeline', '/slate-deposits-pipeline',

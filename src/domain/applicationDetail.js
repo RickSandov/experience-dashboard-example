@@ -33,7 +33,7 @@ export const applicationTabs = (fileRow) => [
     ...groupApplicationFields(fileRow).map(({ key, label, entries }) => ({
         key,
         label,
-        entries: entries.map(([field, value]) => [field, fieldText(value)]),
+        entries: entries.map(([field, value]) => [field, fieldText(value, field)]),
     })),
 ];
 
@@ -45,7 +45,7 @@ export const applicationTabs = (fileRow) => [
  */
 export const applicationSummaryEntries = (banner) => recordColumns([banner], SUMMARY_FIRST)
     .filter((key) => key !== 'curricula')
-    .map((key) => [key, fieldText(banner[key])]);
+    .map((key) => [key, fieldText(banner[key], key)]);
 
 /** Columns of the curricula table: every curriculum field except the nested fields of study. */
 export const curriculumColumns = (curricula) => recordColumns(curricula, CURRICULUM_FIRST).filter((key) => key !== 'fieldsOfStudy');

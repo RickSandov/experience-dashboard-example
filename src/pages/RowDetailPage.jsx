@@ -135,8 +135,12 @@ const RowDetailPage = () => {
                                 <ApplicationFieldTabs key={`${fileName}#${row.rowNumber}`} row={row} />
                             ) : (
                                 <>
-                                    <Typography variant="h3">Banner</Typography>
-                                    <BannerSection config={config} row={row} classes={classes} />
+                                    {config.showBannerData ? (
+                                        <>
+                                            <Typography variant="h3">Banner</Typography>
+                                            <BannerSection config={config} row={row} classes={classes} />
+                                        </>
+                                    ) : null}
                                     <Typography variant="h3">File row</Typography>
                                     <KeyValueTable entries={keyValueEntries(row.fileRow)} label="File row" />
                                 </>

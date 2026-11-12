@@ -17,15 +17,17 @@ paths:
       summary: List files of one type (metadata only, no Banner calls)
       parameters:
         - { name: type, in: query, required: true, schema: { $ref: '#/components/schemas/FileType' } }
+        - { name: levelCode, in: query, schema: { $ref: '#/components/schemas/LevelCode' } }
         - { name: status, in: query, schema: { $ref: '#/components/schemas/FileStatus' } }
         - { name: receivedFrom, in: query, schema: { type: string, format: date }, description: inclusive }
         - { name: receivedTo, in: query, schema: { type: string, format: date }, description: inclusive }
         - { name: fileName, in: query, schema: { type: string }, description: case-insensitive contains }
+        - { name: order, in: query, schema: { type: string, enum: [desc, asc], default: desc }, description: sort by receivedAt }
         - $ref: '#/components/parameters/offset'
         - $ref: '#/components/parameters/limit'
       responses:
         '200':
-          description: Files sorted by receivedAt desc
+          description: Files sorted by receivedAt in `order` (desc by default)
           content:
             application/json:
               schema:
@@ -191,6 +193,7 @@ components:
   schemas:
     FileType: { type: string, enum: [applications, bannerIds, decisions, deposits] }
     FileStatus: { type: string, enum: [pending, processed] }
+    LevelCode: { type: string, enum: [GR, UG], description: 'GR graduate, UG undergraduate' }
     RowResultStatus:
       type: string
       enum: [pending, processed, notFound, mismatch, error]
@@ -198,11 +201,12 @@ components:
 
     FileSummary:
       type: object
-      required: [fileName, type, status, receivedAt]
+      required: [fileName, type, status, levelCode, receivedAt]
       properties:
         fileName: { type: string }
         type: { $ref: '#/components/schemas/FileType' }
         status: { $ref: '#/components/schemas/FileStatus' }
+        levelCode: { $ref: '#/components/schemas/LevelCode' }
         receivedAt: { type: string, format: date-time }
         processedAt: { type: string, format: date-time, nullable: true }
         totalRows: { type: integer, nullable: true, description: data rows excluding header; null if not cheap to compute }

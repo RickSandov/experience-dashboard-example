@@ -97,7 +97,6 @@ const ApplicationBannerPanel = ({ row }) => {
                     </div>
                     {curricula.map((curriculum, index) => (
                         // Curricula have no id; priorityNo may repeat, so position is the key.
-                        // eslint-disable-next-line react/no-array-index-key
                         <div key={index} className={classes.tableWrapper}>
                             <Typography variant="h4">
                                 Fields of study, curriculum {displayValue(curriculum.priorityNo ?? index + 1)}

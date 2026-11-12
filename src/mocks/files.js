@@ -12,9 +12,10 @@ const BUILDERS = Object.freeze({
     deposits: depositsRows,
 });
 
-const mockFile = (type, fileName, status, receivedAt, totalRows, seed) => ({
+const mockFile = (type, fileName, status, receivedAt, totalRows, seed, levelCode = 'UG') => ({
     fileName,
     type,
+    levelCode,
     status,
     receivedAt,
     processedAt: status === 'processed' ? receivedAt.replace(/T\d\d/, 'T23') : null,
@@ -25,18 +26,18 @@ const mockFile = (type, fileName, status, receivedAt, totalRows, seed) => ({
 /** FileSummary list for every type (the `seed` key is mock-only and stripped by mockFileSummary). */
 export const MOCK_FILES = Object.freeze([
     mockFile('applications', 'applications_20261101.csv', 'processed', '2026-11-01T08:00:00Z', 32, 0),
-    mockFile('applications', 'applications_20261105.csv', 'processed', '2026-11-05T08:00:00Z', 6, 100),
+    mockFile('applications', 'applications_20261105.csv', 'processed', '2026-11-05T08:00:00Z', 6, 100, 'GR'),
     mockFile('applications', 'applications_20261110.csv', 'pending', '2026-11-10T08:00:00Z', 4, 200),
     mockFile('bannerIds', 'bannerids_20261102.csv', 'processed', '2026-11-02T09:00:00Z', 10, 0),
-    mockFile('bannerIds', 'bannerids_20261110.csv', 'pending', '2026-11-10T09:00:00Z', 3, 100),
+    mockFile('bannerIds', 'bannerids_20261110.csv', 'pending', '2026-11-10T09:00:00Z', 3, 100, 'GR'),
     mockFile('decisions', 'decisions_20261104.csv', 'processed', '2026-11-04T10:00:00Z', 12, 0),
-    mockFile('decisions', 'decisions_20261110.csv', 'pending', '2026-11-10T10:00:00Z', 5, 100),
+    mockFile('decisions', 'decisions_20261110.csv', 'pending', '2026-11-10T10:00:00Z', 5, 100, 'GR'),
     mockFile('deposits', 'deposits_20261106.csv', 'processed', '2026-11-06T11:00:00Z', 8, 0),
-    mockFile('deposits', 'deposits_20261110.csv', 'pending', '2026-11-10T11:00:00Z', 3, 100),
+    mockFile('deposits', 'deposits_20261110.csv', 'pending', '2026-11-10T11:00:00Z', 3, 100, 'GR'),
 ]);
 
 /** The file as the API returns it (no mock-only keys). */
-export const mockFileSummary = ({ seed, ...summary }) => summary;
+export const mockFileSummary = (file) => Object.fromEntries(Object.entries(file).filter(([key]) => key !== 'seed'));
 
 export const findMockFile = (fileName) => MOCK_FILES.find((file) => file.fileName === fileName) ?? null;
 

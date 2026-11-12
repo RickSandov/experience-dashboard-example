@@ -25,10 +25,9 @@ const RecordsTable = ({ records, columns, label }) => (
         <TableBody>
             {records.map((record, index) => (
                 // Records have no shared id field, so position is the key.
-                // eslint-disable-next-line react/no-array-index-key
                 <TableRow key={index}>
                     {columns.map((column) => (
-                        <TableCell key={column}>{fieldText(record[column])}</TableCell>
+                        <TableCell key={column}>{fieldText(record[column], column)}</TableCell>
                     ))}
                 </TableRow>
             ))}

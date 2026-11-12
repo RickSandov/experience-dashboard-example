@@ -41,11 +41,10 @@ const BannerRecordsTable = ({ records, preferredColumns, match, label }) => {
                     const marker = matchMarker(match, index);
                     return (
                         // Banner records have no shared id field, so position is the key.
-                        // eslint-disable-next-line react/no-array-index-key
                         <TableRow key={index}>
                             <TableCell>{marker ? <StatusLabel text={marker.text} type={marker.type} /> : null}</TableCell>
                             {columns.map((column) => (
-                                <TableCell key={column}>{fieldText(record[column])}</TableCell>
+                                <TableCell key={column}>{fieldText(record[column], column)}</TableCell>
                             ))}
                         </TableRow>
                     );

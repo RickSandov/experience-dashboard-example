@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { rowAlert, emptyBannerMessage, recordColumns, keyValueEntries, matchMarker } from './rowDetail.js';
+import { rowAlert, emptyBannerMessage, recordColumns, keyValueEntries, matchMarker, fieldText } from './rowDetail.js';
 import { EMPTY_VALUE } from './format.js';
 
 test('rowAlert: error and notFound are errors, mismatch is a warning, with the backend message', () => {
@@ -68,4 +68,18 @@ test('keyValueEntries hides redacted fields inside nested values', () => {
 test('fieldText shows nested values as JSON without redacted fields, primitives as display text', async () => {
     const { fieldText } = await import('./rowDetail.js');
     assert.deepEqual([fieldText({ SSN: '1', a: 2 }), fieldText(''), fieldText('ADU1')], ['{"a":2}', EMPTY_VALUE, 'ADU1']);
+});
+
+test('fieldText shows ISO dates readably and keeps other values as received', () => {
+    assert.equal(fieldText('2026-11-09'), 'Nov 9, 2026');
+    assert.equal(fieldText('202820'), '202820');
+});
+
+test('fieldText reads compact Slate dates only in fields named like a date', () => {
+    assert.equal(fieldText('20261102', 'applStatusDate'), 'Nov 2, 2026');
+    assert.equal(fieldText('20261102', 'sisId'), '20261102');
+});
+
+test('keyValueEntries formats dates by field name', () => {
+    assert.deepEqual(keyValueEntries({ decisionDate: '20261110', term: '202820' }), [['decisionDate', 'Nov 10, 2026'], ['term', '202820']]);
 });

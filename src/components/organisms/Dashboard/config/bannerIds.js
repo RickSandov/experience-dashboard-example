@@ -10,4 +10,5 @@ export default makeFileTypeConfig({
         fileRowColumn('refId', 'Slate ID'),
         fileRowColumn('netId', 'Net ID'),
     ],
+    showBannerData: false,
 });

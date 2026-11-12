@@ -68,3 +68,8 @@ test('acceptance: a full apps.csv row shows all 154 non-redacted fields across t
     assert.equal(new Set(shown).size, 154);
     assert.deepEqual(shown.filter((field) => ['ssn', 'birthdate'].includes(field)), []);
 });
+
+test('tabs: compact Slate dates in date fields are shown readably', () => {
+    const application = applicationTabs({ applStatusDate: '20261102' }).find((tab) => tab.key === 'application');
+    assert.deepEqual(application.entries.find(([field]) => field === 'applStatusDate'), ['applStatusDate', 'Nov 2, 2026']);
+});

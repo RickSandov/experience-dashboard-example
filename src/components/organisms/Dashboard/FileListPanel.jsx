@@ -1,16 +1,12 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useHistory } from 'react-router-dom';
 import {
+    AdvancedTable,
     Alert,
     CircularProgress,
     INLINE_VARIANT,
     Pagination,
     Paper,
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableRow,
     TextLink,
     Typography,
     makeStyles,
@@ -20,22 +16,26 @@ import { spacing400 } from '@ellucian/react-design-system/core/styles/tokens';
 import useDashboardStore from '../../../store/useDashboardStore';
 import useMockableEthosQuery from '../../../hooks/useMockableEthosQuery';
 import { pageView } from '../../../domain/pagination';
-import { formatDateTime, displayValue } from '../../../domain/format';
+import { formatDateTime } from '../../../domain/format';
+import { SORT_COLUMN, orderFromSorting, sortingState } from '../../../domain/fileListSort';
 import { filePath } from '../../../pages/routes';
 import DashboardFilterBar from '../../molecules/Dashboard/DashboardFilterBar';
 import DownloadFileButton from '../../molecules/Dashboard/DownloadFileButton';
 import StatusBadge from '../../molecules/Dashboard/StatusBadge';
 
+const LEVEL_OPTIONS = [
+    { value: 'GR', label: 'Graduate (GR)' },
+    { value: 'UG', label: 'Undergraduate (UG)' },
+];
+const STATUS_OPTIONS = [
+    { value: 'pending', label: 'Pending' },
+    { value: 'processed', label: 'Processed' },
+];
+
+// Backend filters: they apply to every page of the list.
 const FILTER_FIELDS = [
-    {
-        key: 'status',
-        label: 'Status',
-        type: 'dropdown',
-        options: [
-            { value: 'pending', label: 'Pending' },
-            { value: 'processed', label: 'Processed' },
-        ],
-    },
+    { key: 'levelCode', label: 'Level', type: 'dropdown', options: LEVEL_OPTIONS },
+    { key: 'status', label: 'Status', type: 'dropdown', options: STATUS_OPTIONS },
     { key: 'receivedFrom', label: 'Received from', type: 'date' },
     { key: 'receivedTo', label: 'Received to', type: 'date' },
     { key: 'fileName', label: 'File name', type: 'text' },
@@ -48,16 +48,79 @@ const useStyles = makeStyles({ name: 'FileListPanel' })(() => ({
         gap: spacing400,
         padding: spacing400,
     },
-    tableWrapper: {
-        overflowX: 'auto',
-    },
 }));
+
+/**
+ * Columns of the file list. Column filters run in the browser on the loaded page; only
+ * the Received column sorts, and that sort is the backend `order` (manualSorting).
+ */
+const fileColumns = ({ config, history }) => [
+    {
+        accessorKey: 'fileName',
+        header: 'File name',
+        filterVariant: 'text',
+        Cell: ({ row }) => (
+            <TextLink
+                href={history.createHref({ pathname: filePath(config.type, row.original.fileName) })}
+                onClick={(event) => {
+                    event.preventDefault();
+                    history.push(filePath(config.type, row.original.fileName));
+                }}
+            >
+                {row.original.fileName}
+            </TextLink>
+        ),
+    },
+    {
+        accessorKey: 'levelCode',
+        header: 'Level',
+        filterVariant: 'select',
+        filterSelectOptions: LEVEL_OPTIONS.map(({ value }) => value),
+        size: 100,
+    },
+    {
+        id: SORT_COLUMN,
+        // Filter on the text the user sees ("Nov 10, 2026, 8:00 AM").
+        accessorFn: (file) => formatDateTime(file.receivedAt),
+        header: 'Received',
+        filterVariant: 'text',
+        enableSorting: true,
+    },
+    {
+        id: 'processedAt',
+        accessorFn: (file) => formatDateTime(file.processedAt),
+        header: 'Processed',
+        filterVariant: 'text',
+    },
+    {
+        accessorKey: 'status',
+        header: 'Status',
+        filterVariant: 'select',
+        filterSelectOptions: STATUS_OPTIONS.map(({ value, label }) => ({ value, label })),
+        Cell: ({ row }) => <StatusBadge status={row.original.status} />,
+    },
+    {
+        id: 'totalRows',
+        accessorFn: (file) => file.totalRows ?? 0,
+        header: 'Rows',
+        filterVariant: 'range',
+        filterFn: 'between',
+        size: 120,
+    },
+    {
+        id: 'download',
+        header: 'Download',
+        enableColumnFilter: false,
+        Cell: ({ row }) => <DownloadFileButton config={config} fileName={row.original.fileName} />,
+    },
+].map((column) => ({ enableSorting: false, ...column }));
 
 /**
  * FileListPanel
  *
- * One dashboard tab: filters plus the server-paginated file list for a file type
- * (spec § DashboardPage). Filters and page live in useDashboardStore.
+ * One dashboard tab: backend filters plus the server-paginated, server-sorted file list
+ * for a file type (spec § DashboardPage), in an AdvancedTable with column filters.
+ * Filters, order and page live in useDashboardStore.
  *
  * @param {Object} props
  * @param {Object} props.config - file type config (organisms/Dashboard/config)
@@ -79,6 +142,10 @@ const FileListPanel = ({ config }) => {
         (key, value) => setFilter(config.type, { [key]: value }),
         [config.type, setFilter]
     );
+    const handleSortingChange = useCallback(
+        (updaterOrValue) => setFilter(config.type, { order: orderFromSorting(updaterOrValue, filters.order) }),
+        [config.type, filters.order, setFilter]
+    );
     // Paging follows the offset/limit the backend applied (it caps limit at 50).
     const pagination = pageView(data, filters);
     const handlePageChange = (_event, nextPage) => setOffset(config.type, pagination.offsetOfPage(nextPage));
@@ -87,6 +154,7 @@ const FileListPanel = ({ config }) => {
         [config.type, setFilter]
     );
 
+    const columns = useMemo(() => fileColumns({ config, history }), [config, history]);
     const files = data?.data ?? [];
 
     return (
@@ -100,44 +168,20 @@ const FileListPanel = ({ config }) => {
                 <Typography>No files match the current filters.</Typography>
             ) : (
                 <Paper>
-                    <div className={classes.tableWrapper}>
-                        <Table aria-label={`${config.title} files`}>
-                            <TableHead>
-                                <TableRow>
-                                    <TableCell>File name</TableCell>
-                                    <TableCell>Received</TableCell>
-                                    <TableCell>Processed</TableCell>
-                                    <TableCell>Status</TableCell>
-                                    <TableCell>Rows</TableCell>
-                                    <TableCell>Download</TableCell>
-                                </TableRow>
-                            </TableHead>
-                            <TableBody>
-                                {files.map((file) => (
-                                    <TableRow key={file.fileName}>
-                                        <TableCell component="th" scope="row">
-                                            <TextLink
-                                                href={history.createHref({ pathname: filePath(config.type, file.fileName) })}
-                                                onClick={(event) => {
-                                                    event.preventDefault();
-                                                    history.push(filePath(config.type, file.fileName));
-                                                }}
-                                            >
-                                                {file.fileName}
-                                            </TextLink>
-                                        </TableCell>
-                                        <TableCell>{formatDateTime(file.receivedAt)}</TableCell>
-                                        <TableCell>{formatDateTime(file.processedAt)}</TableCell>
-                                        <TableCell><StatusBadge status={file.status} /></TableCell>
-                                        <TableCell>{displayValue(file.totalRows)}</TableCell>
-                                        <TableCell>
-                                            <DownloadFileButton config={config} fileName={file.fileName} />
-                                        </TableCell>
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
-                    </div>
+                    <AdvancedTable
+                        columns={columns}
+                        data={files}
+                        getRowId={(file) => file.fileName}
+                        // Not the showColumnFilters prop: in EDS it also turns on manualFiltering,
+                        // which would stop the in-browser column filters.
+                        initialState={{ showColumnFilters: true }}
+                        enableSorting
+                        manualSorting
+                        enableSortingRemoval={false}
+                        enableMultiSort={false}
+                        state={{ sorting: sortingState(filters.order) }}
+                        onSortingChange={handleSortingChange}
+                    />
                     <Pagination
                         count={pagination.count}
                         rowsPerPage={pagination.rowsPerPage}

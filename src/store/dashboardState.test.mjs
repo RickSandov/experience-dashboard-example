@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { FILE_TYPES, DEFAULT_LIMIT, initialDashboardState, withActiveTab, withFilter, withOffset } from './dashboardState.js';
 
-const EMPTY = { status: '', receivedFrom: '', receivedTo: '', fileName: '', offset: 0, limit: DEFAULT_LIMIT };
+const EMPTY = { levelCode: '', status: '', receivedFrom: '', receivedTo: '', fileName: '', order: 'desc', offset: 0, limit: DEFAULT_LIMIT };
 
 test('file types come in tab order', () => {
     assert.deepEqual(FILE_TYPES, ['applications', 'bannerIds', 'decisions', 'deposits']);

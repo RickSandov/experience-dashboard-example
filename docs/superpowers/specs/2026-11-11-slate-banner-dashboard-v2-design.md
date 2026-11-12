@@ -50,6 +50,7 @@ admission applications, decisions and deposits.
 | D9 | PII: the backend never sends `ssn` or `birthdate`. The UI also drops them in a `REDACTED_FIELDS` filter, as a second guard. | User decision. | — |
 | D10 | Download returns the original file with the `ssn` and `birthdate` values blanked (headers and column order kept) in every row. | User decision; keeps D9 true for downloads too. | — |
 | D12 | The Banner IDs `fileRow` is `{ sisId (Banner ID), refId (Slate ID), netId }`, taken from the existing Person-ID mock. There is no sample, so the UI treats `bannerData` as optional and generic: it is shown as key and value pairs when present, and `result.status` comes from the backend as for every other type. | User confirmed the row shape; there is no Banner lookup defined yet. | Low |
+| D13 | Every file has a `levelCode` (GR, UG). The list takes `levelCode` and `order` (`desc` or `asc` by `receivedAt`, default `desc`) as backend params. The Banner IDs row page shows only the file row (no Banner section). Dates show as `Nov 10, 2026, 8:00 AM`; Banner midnight-UTC values and date-only values show as the day alone; Slate `YYYYMMDD` values are read as dates only in fields named `*Date`. | User request 2026-11-11. `levelCode` is a file-level attribute (ruling: one level per file; if files mix levels, it moves to the rows endpoint). | Medium |
 | D11 | Each row has a stable `rowNumber` (1-based, header excluded). The row page fetches `rowNumber=N` instead of relying on the cache. | Deep links and reloads work. | Low |
 
 ## Design
@@ -71,12 +72,16 @@ tab is stored in Zustand).
 ### DashboardPage
 
 - EDS `Tabs`, one per type.
-- Filter bar: `status` (pending, processed), `receivedFrom` / `receivedTo`
-  (`DatePicker`), and a file name `TextField`.
-- `AdvancedTable` columns: File name · Received · Processed · Status (`Chip`) ·
-  Rows (`totalRows`, empty when null) · Download action.
-- Clicking a row navigates to the file detail page. `Pagination` sits below the
-  table.
+- Backend filter bar (EDS `Grid`, full-width controls: 1 per line on phones, 2 on
+  small, 3 on medium, one row from large): `levelCode` (GR, UG), `status`
+  (pending, processed), `receivedFrom` / `receivedTo` (`DatePicker`), and a file
+  name `TextField`.
+- `AdvancedTable` columns: File name (link) · Level · Received · Processed · Status
+  (`StatusLabel`) · Rows · Download action. Column filters run in the browser on the
+  loaded page (`initialState.showColumnFilters`; the `showColumnFilters` prop would
+  turn on `manualFiltering`). Only Received sorts, and its sort is the backend
+  `order` (`manualSorting`, `onSortingChange`).
+- `Pagination` sits below the table.
 
 ### FileDetailPage
 
@@ -121,8 +126,7 @@ tab is always Banner.**
 
 **Decisions, deposits, Banner IDs:** no tabs (few fields). A Banner section comes
 first: every SARADAP record or deposit, each field as a column, with a leading Match
-column marking the matched record or the candidates (Banner IDs: `bannerData` as key
-and value pairs, or why there is none). The file row follows as key and value pairs.
+column marking the matched record or the candidates (Banner IDs: no Banner section, D13). The file row follows as key and value pairs.
 
 ### Matchers (`src/domain/matchers.js`, pure)
 
@@ -142,7 +146,7 @@ and value pairs, or why there is none). The file row follows as key and value pa
 ### State
 
 Zustand (`useDashboardStore`):
-`{ activeTab, filters[type]: { status, receivedFrom, receivedTo, fileName, offset }, setActiveTab, setFilter, setOffset }`.
+`{ activeTab, filters[type]: { levelCode, status, receivedFrom, receivedTo, fileName, order, offset, limit }, setActiveTab, setFilter, setOffset }`.
 The `drawer` slot is removed. The file page's `q` and `offset` live in the URL
 query (`?q=&offset=`) so a link reopens the same page.
 

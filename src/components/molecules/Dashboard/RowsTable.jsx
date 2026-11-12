@@ -9,8 +9,8 @@ import {
 } from '@ellucian/react-design-system/core';
 
 import StatusBadge from './StatusBadge';
-import { displayValue } from '../../../domain/format';
 import { matchLabel } from '../../../domain/matchers';
+import { fieldText } from '../../../domain/rowDetail';
 import { rowPath } from '../../../pages/routes';
 
 /**
@@ -47,7 +47,7 @@ const RowsTable = ({ config, fileName, rows }) => {
         }
         if (column.kind === 'result') return <StatusBadge status={value} />;
         if (column.kind === 'match') return matchLabel(value);
-        return displayValue(value);
+        return fieldText(value, column.id);
     };
 
     return (

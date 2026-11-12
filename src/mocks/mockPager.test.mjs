@@ -2,10 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { pageFiles, pageRows } from './mockPager.js';
 
-const file = (fileName, type, status, receivedAt) => ({ fileName, type, status, receivedAt, processedAt: null, totalRows: 1 });
+const file = (fileName, type, status, receivedAt, levelCode = 'UG') => ({ fileName, type, status, receivedAt, processedAt: null, totalRows: 1, levelCode });
 const FILES = [
     file('apps_1.csv', 'applications', 'processed', '2026-11-01T10:00:00Z'),
-    file('apps_2.csv', 'applications', 'pending', '2026-11-03T10:00:00Z'),
+    file('apps_2.csv', 'applications', 'pending', '2026-11-03T10:00:00Z', 'GR'),
     file('apps_3.csv', 'applications', 'processed', '2026-11-05T23:59:00Z'),
     file('dec_1.csv', 'decisions', 'processed', '2026-11-02T10:00:00Z'),
 ];
@@ -13,6 +13,16 @@ const names = (page) => page.data.map((f) => f.fileName);
 
 test('pageFiles keeps only the requested type, newest first', () => {
     assert.deepEqual(names(pageFiles(FILES, { type: 'applications' })), ['apps_3.csv', 'apps_2.csv', 'apps_1.csv']);
+});
+
+test('pageFiles filters by level code', () => {
+    assert.deepEqual(names(pageFiles(FILES, { type: 'applications', levelCode: 'GR' })), ['apps_2.csv']);
+    assert.deepEqual(names(pageFiles(FILES, { type: 'applications', levelCode: 'UG' })), ['apps_3.csv', 'apps_1.csv']);
+});
+
+test('pageFiles sorts by receivedAt ascending with order=asc, descending otherwise', () => {
+    assert.deepEqual(names(pageFiles(FILES, { type: 'applications', order: 'asc' })), ['apps_1.csv', 'apps_2.csv', 'apps_3.csv']);
+    assert.deepEqual(names(pageFiles(FILES, { type: 'applications', order: 'desc' })), ['apps_3.csv', 'apps_2.csv', 'apps_1.csv']);
 });
 
 test('pageFiles filters by status', () => {

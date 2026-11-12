@@ -5,22 +5,8 @@ import {
     DatePicker,
     TextField,
     FormControl,
-    makeStyles,
+    Grid,
 } from '@ellucian/react-design-system/core';
-import { spacing400 } from '@ellucian/react-design-system/core/styles/tokens';
-
-const useStyles = makeStyles()(() => ({
-    filterBar: {
-        display: 'flex',
-        flexWrap: 'wrap',
-        gap: spacing400,
-        alignItems: 'flex-start',
-    },
-    formControl: {
-        flex: '1 1 200px',
-        minWidth: '200px',
-    },
-}));
 
 // EDS DatePicker's `value` prop expects a Date instance; filter values are plain strings.
 const parseDateValue = (value) => {
@@ -44,8 +30,10 @@ const formatDateValue = (date) => {
 /**
  * DashboardFilterBar
  *
- * Renders a row of filter controls (dropdown, date, text) driven by a declarative config array.
+ * Renders filter controls (dropdown, date, text) driven by a declarative config array.
  * Each control's value comes from the `values` object and calls `onChange(key, newValue)` on change.
+ * Responsive: one control per line on phones, two on small screens, three on medium, and one
+ * row with equal widths from large screens up; every control fills its cell.
  *
  * @param {Object} props
  * @param {Array<{ key: string, label: string, type: 'dropdown' | 'date' | 'text', options?: Array<{ label: string, value: string }> }>} props.filters - Filter configuration
@@ -53,8 +41,6 @@ const formatDateValue = (date) => {
  * @param {(key: string, value: string) => void} props.onChange - Callback when filter value changes
  */
 const DashboardFilterBar = ({ filters, values, onChange }) => {
-    const { classes } = useStyles();
-
     const handleEventChange = useCallback(
         (key) => (event) => {
             onChange(key, event.target.value);
@@ -71,18 +57,20 @@ const DashboardFilterBar = ({ filters, values, onChange }) => {
     );
 
     return (
-        <div className={classes.filterBar}>
+        <Grid container spacing={2}>
             {filters.map((filter) => {
                 const { key, label, type, options } = filter;
                 const value = values[key] ?? '';
+                let control = null;
 
                 if (type === 'dropdown') {
-                    return (
-                        <FormControl key={key} className={classes.formControl}>
+                    control = (
+                        <FormControl fullWidth>
                             <Dropdown
                                 id={`filter-${key}`}
                                 label={label}
                                 value={value}
+                                fullWidth
                                 onChange={handleEventChange(key)}
                             >
                                 <DropdownItem label="All" value="" />
@@ -96,37 +84,35 @@ const DashboardFilterBar = ({ filters, values, onChange }) => {
                             </Dropdown>
                         </FormControl>
                     );
-                }
-
-                if (type === 'date') {
-                    return (
-                        <div key={key} className={classes.formControl}>
-                            <DatePicker
-                                id={`filter-${key}`}
-                                label={label}
-                                value={parseDateValue(value)}
-                                onDateChange={handleDateChange(key)}
-                            />
-                        </div>
+                } else if (type === 'date') {
+                    control = (
+                        <DatePicker
+                            id={`filter-${key}`}
+                            label={label}
+                            value={parseDateValue(value)}
+                            onDateChange={handleDateChange(key)}
+                            fullWidth
+                        />
+                    );
+                } else if (type === 'text') {
+                    control = (
+                        <TextField
+                            id={`filter-${key}`}
+                            label={label}
+                            value={value}
+                            onChange={handleEventChange(key)}
+                            fullWidth
+                        />
                     );
                 }
 
-                if (type === 'text') {
-                    return (
-                        <div key={key} className={classes.formControl}>
-                            <TextField
-                                id={`filter-${key}`}
-                                label={label}
-                                value={value}
-                                onChange={handleEventChange(key)}
-                            />
-                        </div>
-                    );
-                }
-
-                return null;
+                return control ? (
+                    <Grid item key={key} xs={12} sm={6} md={4} lg>
+                        {control}
+                    </Grid>
+                ) : null;
             })}
-        </div>
+        </Grid>
     );
 };
 

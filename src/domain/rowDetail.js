@@ -1,5 +1,5 @@
 import { isRedactedKey, redactDeep } from './redaction.js';
-import { displayValue } from './format.js';
+import { displayValue, formatDate } from './format.js';
 
 const ROW_ALERTS = Object.freeze({
     error: { alertType: 'error', fallback: 'Banner returned an error for this row.' },
@@ -39,8 +39,19 @@ export function recordColumns(records, preferred) {
     return [...first, ...[...found].filter((key) => !first.includes(key))];
 }
 
-/** Text for one field value: nested values as JSON without redacted fields, others via displayValue. */
-export const fieldText = (value) => (value !== null && typeof value === 'object' ? JSON.stringify(redactDeep(value)) : displayValue(value));
+const DATE_FIELD = /date/i;
+
+/**
+ * Text for one field value: nested values as JSON without redacted fields, dates readable
+ * (formatDate; Slate's compact YYYYMMDD only when `key` names a date field), others via
+ * displayValue.
+ * @param {unknown} value
+ * @param {string} [key] - field name
+ */
+export function fieldText(value, key) {
+    if (value !== null && typeof value === 'object') return JSON.stringify(redactDeep(value));
+    return formatDate(value, { compact: DATE_FIELD.test(key ?? '') }) ?? displayValue(value);
+}
 
 /**
  * [key, text] pairs of an object for a key/value table, in key order, without redacted
@@ -48,7 +59,7 @@ export const fieldText = (value) => (value !== null && typeof value === 'object'
  * @param {object|null} obj
  * @returns {[string, string][]}
  */
-export const keyValueEntries = (obj) => Object.entries(redactDeep(obj) ?? {}).map(([key, value]) => [key, fieldText(value)]);
+export const keyValueEntries = (obj) => Object.entries(redactDeep(obj) ?? {}).map(([key, value]) => [key, fieldText(value, key)]);
 
 /**
  * StatusLabel props marking a Banner record in a matcher result: the matched record or a
