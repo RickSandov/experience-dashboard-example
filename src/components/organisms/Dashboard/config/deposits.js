@@ -4,7 +4,7 @@ import { matchDeposit } from '../../../../domain/matchers.js';
 export default makeFileTypeConfig({
     type: 'deposits',
     title: 'Deposits',
-    rowsPipeline: '/slate-deposits-pipeline',
+    rowsPipeline: 'slate-deposits-pipeline',
     rowColumns: [
         fileRowColumn('sisId', 'SIS ID'),
         fileRowColumn('applTerm', 'Term'),

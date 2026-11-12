@@ -13,7 +13,8 @@ export default function useEthosQuery(queryKey, url, options = {}) {
     return useQuery({
         queryKey,
         queryFn: async ({ signal }) => {
-            const response = await authenticatedEthosFetch(url, { signal });
+            // Data Connect pipelines answer JSON; Ellucian's examples always send Accept.
+            const response = await authenticatedEthosFetch(url, { signal, headers: { Accept: 'application/json' } });
 
             if (!response || response.status !== 200) {
                 throw new Error(`Error fetching ${url}`);

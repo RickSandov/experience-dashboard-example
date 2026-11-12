@@ -57,7 +57,7 @@ export default function useFileDownload({ url, mock = false, mockData, mockDelay
             if (mock) {
                 mockMutation.mutate();
             } else {
-                liveMutation.mutate({ url, method: 'GET' });
+                liveMutation.mutate({ url, method: 'GET', headers: { Accept: 'application/json' } });
             }
         },
         [mock, url, liveMutation, mockMutation]

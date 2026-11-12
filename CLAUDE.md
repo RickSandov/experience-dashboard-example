@@ -40,6 +40,8 @@ The backend pipelines are built by the user from the contract in `docs/api/`.
 - EDS `AdvancedTable`: the `showColumnFilters` prop turns on `manualFiltering` (use
   `initialState`); function `muiTableBodyRowProps` are dropped — link cells instead.
 - history v4 decodes pathnames: route segments use `encodeSegment` (`~` for `%`).
+- Pipeline names go bare to `authenticatedEthosFetch` (`slate-banner-files?…`, no leading `/`);
+  a leading slash gave 404 on the CORS preflight.
 - `.mjs` tests must be in the ESLint `files` glob, or eslint-plugin-import parses them as ES2018.
 
 ## Pointers

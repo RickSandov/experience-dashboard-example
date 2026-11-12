@@ -34,13 +34,13 @@ test('only Banner IDs rows hide the Banner data section', () => {
 
 test('row pipelines follow the OpenAPI names', () => {
     assert.deepEqual(TYPE_ORDER.map((type) => parse(CONFIGS[type].rowsUrl('f.csv', {})).path), [
-        '/slate-applications-pipeline', '/slate-bannerids-pipeline', '/slate-decisions-pipeline', '/slate-deposits-pipeline',
+        'slate-applications-pipeline', 'slate-bannerids-pipeline', 'slate-decisions-pipeline', 'slate-deposits-pipeline',
     ]);
 });
 
 test('listUrl sends the type and page and omits empty filters', () => {
     assert.deepEqual(parse(CONFIGS.decisions.listUrl(FILTERS)), {
-        path: '/slate-banner-files', params: { type: 'decisions', offset: '0', limit: '25' },
+        path: 'slate-banner-files', params: { type: 'decisions', offset: '0', limit: '25' },
     });
 });
 
@@ -68,7 +68,7 @@ test('rowsUrl with rowNumber sends only fileName and rowNumber', () => {
 
 test('downloadUrl sends type and fileName', () => {
     assert.deepEqual(parse(CONFIGS.bannerIds.downloadUrl('b.csv')), {
-        path: '/slate-banner-file-download', params: { type: 'bannerIds', fileName: 'b.csv' },
+        path: 'slate-banner-file-download', params: { type: 'bannerIds', fileName: 'b.csv' },
     });
 });
 
@@ -147,4 +147,13 @@ test('Banner record columns start with the fields the matchers compare', () => {
 test('applications and bannerIds have no Banner record list', () => {
     assert.equal(CONFIGS.applications.bannerRecords, undefined);
     assert.equal(CONFIGS.bannerIds.bannerRecords, undefined);
+});
+
+test('every URL is a bare pipeline name, as authenticatedEthosFetch expects (no leading slash)', () => {
+    for (const type of TYPE_ORDER) {
+        const config = CONFIGS[type];
+        for (const url of [config.listUrl(FILTERS), config.rowsUrl('f.csv', {}), config.rowsUrl('f.csv', { rowNumber: 1 }), config.downloadUrl('f.csv')]) {
+            assert.match(url, /^slate-[a-z-]+\?/, url);
+        }
+    }
 });

@@ -4,7 +4,7 @@ import { makeFileTypeConfig, fileRowColumn } from './fileTypeConfig.js';
 export default makeFileTypeConfig({
     type: 'bannerIds',
     title: 'Banner IDs',
-    rowsPipeline: '/slate-bannerids-pipeline',
+    rowsPipeline: 'slate-bannerids-pipeline',
     rowColumns: [
         fileRowColumn('sisId', 'Banner ID'),
         fileRowColumn('refId', 'Slate ID'),

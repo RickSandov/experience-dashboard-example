@@ -4,7 +4,7 @@ import { matchDecision } from '../../../../domain/matchers.js';
 export default makeFileTypeConfig({
     type: 'decisions',
     title: 'Decisions',
-    rowsPipeline: '/slate-decisions-pipeline',
+    rowsPipeline: 'slate-decisions-pipeline',
     rowColumns: [
         fileRowColumn('sisId', 'SIS ID'),
         fileRowColumn('refId', 'Ref ID'),

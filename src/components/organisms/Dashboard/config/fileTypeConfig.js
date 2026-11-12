@@ -2,11 +2,12 @@ import { mockListResponse, mockRowsResponse } from '../../../../mocks/files.js';
 import { mockDownload } from '../../../../mocks/fileDownload.js';
 
 /*
- * Pipeline resource paths (docs/api/slate-banner-pipelines.openapi.yaml). Provisional
+ * Pipeline names (docs/api/slate-banner-pipelines.openapi.yaml), passed bare to authenticatedEthosFetch:
+ * no leading slash, as in Ellucian's Data Connect examples. Provisional
  * names: change them here when the backend pipelines are published.
  */
-export const FILES_PIPELINE = '/slate-banner-files';
-export const DOWNLOAD_PIPELINE = '/slate-banner-file-download';
+export const FILES_PIPELINE = 'slate-banner-files';
+export const DOWNLOAD_PIPELINE = 'slate-banner-file-download';
 
 const withQuery = (path, entries) => {
     const params = new URLSearchParams();

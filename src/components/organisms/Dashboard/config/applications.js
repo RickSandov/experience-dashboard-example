@@ -3,7 +3,7 @@ import { makeFileTypeConfig, fileRowColumn } from './fileTypeConfig.js';
 export default makeFileTypeConfig({
     type: 'applications',
     title: 'Applications',
-    rowsPipeline: '/slate-applications-pipeline',
+    rowsPipeline: 'slate-applications-pipeline',
     rowColumns: [
         fileRowColumn('applicationId', 'Application ID'),
         fileRowColumn('refPersonId', 'Ref person ID'),
