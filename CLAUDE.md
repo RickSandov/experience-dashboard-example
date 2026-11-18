@@ -45,6 +45,8 @@ The backend pipelines are built by the user from the contract in `docs/api/`.
 - `.mjs` tests must be in the ESLint `files` glob, or eslint-plugin-import parses them as ES2018.
 
 ## Pointers
+- Skill `experience-extension` (`~/.claude/skills/experience-extension/`) — the general
+  SDK/EDS/Data Connect playbook this repo was built with; EDS and pipeline gotchas live there.
 - Spec: `docs/superpowers/specs/2026-11-11-slate-banner-dashboard-v2-design.md`
 - Plan: `docs/superpowers/plans/2026-11-11-slate-banner-dashboard-v2.md`
 - Contract: `docs/api/slate-banner-pipelines.openapi.yaml`
