@@ -211,6 +211,7 @@ components:
         status: { $ref: '#/components/schemas/FileStatus' }
         levelCode: { $ref: '#/components/schemas/LevelCode' }
         receivedAt: { type: string, format: date-time }
+        processedAt: { type: string, format: date-time, nullable: true, description: 'may be empty; the dashboard shows receivedAt for processed files (they land in the folder once processed)' }
         fileSizeKb: { type: number, minimum: 0, description: file size in kilobytes }
 
     FileRowsEnvelope:

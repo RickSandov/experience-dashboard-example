@@ -53,6 +53,7 @@ admission applications, decisions and deposits.
 | D13 | Every file has a `levelCode` (GR, UG). The list takes `levelCode` and `order` (`desc` or `asc` by `receivedAt`, default `desc`) as backend params. The Banner IDs row page shows only the file row (no Banner section). Dates show as `Nov 10, 2026, 8:00 AM`; Banner midnight-UTC values and date-only values show as the day alone; Slate `YYYYMMDD` values are read as dates only in fields named `*Date`. | User request 2026-11-11. `levelCode` is a file-level attribute (ruling: one level per file; if files mix levels, it moves to the rows endpoint). | Medium |
 | D14 | `FileSummary` is `{ fileName, type, status, levelCode, receivedAt, fileSizeKb }` (the live files pipeline, 2026-12-10). The list shows File size (KB → KB/MB/GB) instead of Processed and Rows. Level and Status have no "All" option; the list opens on Graduate (`GR`) and Pending, so both params are always sent. | User request. | Low |
 | D15 | Rows pipelines also receive the open file's `type`, `levelCode` and `status`. Level and status come from the list entry; file and row links carry them as `?levelCode=&status=` (`src/pages/routes.js` file context) so they survive reloads; unknown values are dropped. | User request (2026-12-10). | Low |
+| D16 | The list and the file header show Processed again: `processedAt` when sent, otherwise `receivedAt` for processed files (they land in the folder once processed); pending files show the placeholder. `src/domain/fileSummary.js`. | User request (2026-12-10). | Low |
 | D11 | Each row has a stable `rowNumber` (1-based, header excluded). The row page fetches `rowNumber=N` instead of relying on the cache. | Deep links and reloads work. | Low |
 
 ## Design
@@ -78,7 +79,7 @@ tab is stored in Zustand).
   small, 3 on medium, one row from large): `levelCode` (GR, UG), `status`
   (pending, processed), `receivedFrom` / `receivedTo` (`DatePicker`), and a file
   name `TextField`.
-- `AdvancedTable` columns: File name (link) · Level · Received · Status
+- `AdvancedTable` columns: File name (link) · Level · Received · Processed · Status
   (`StatusLabel`) · File size · Download action. Column filters run in the browser on the
   loaded page (`initialState.showColumnFilters`; the `showColumnFilters` prop would
   turn on `manualFiltering`). Only Received sorts, and its sort is the backend

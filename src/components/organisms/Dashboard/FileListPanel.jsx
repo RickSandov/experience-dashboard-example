@@ -17,6 +17,7 @@ import useDashboardStore from '../../../store/useDashboardStore';
 import useMockableEthosQuery from '../../../hooks/useMockableEthosQuery';
 import { pageView } from '../../../domain/pagination';
 import { formatDateTime, formatFileSize } from '../../../domain/format';
+import { processedAtOf } from '../../../domain/fileSummary';
 import { SORT_COLUMN, orderFromSorting, sortingState } from '../../../domain/fileListSort';
 import { contextSearch, filePath } from '../../../pages/routes';
 import DashboardFilterBar from '../../molecules/Dashboard/DashboardFilterBar';
@@ -89,6 +90,13 @@ const fileColumns = ({ config, history }) => [
         header: 'Received',
         filterVariant: 'text',
         enableSorting: true,
+    },
+    {
+        id: 'processedAt',
+        // processedAt comes empty from the pipeline: processed files show receivedAt.
+        accessorFn: (file) => formatDateTime(processedAtOf(file)),
+        header: 'Processed',
+        filterVariant: 'text',
     },
     {
         accessorKey: 'status',
