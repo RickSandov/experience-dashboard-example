@@ -72,7 +72,8 @@ const FileDetailPage = () => {
     const type = decodeSegment(params.type);
     const fileName = decodeSegment(params.fileName);
     const config = Object.hasOwn(CONFIGS, type) ? CONFIGS[type] : null;
-    const { q, offset, limit } = readRowsQuery(location.search);
+    const { q, offset, limit, levelCode, status } = readRowsQuery(location.search);
+    const context = { levelCode, status };
 
     const [searchText, setSearchText] = useState(q);
 
@@ -89,14 +90,14 @@ const FileDetailPage = () => {
     useEffect(() => {
         if (searchText === q) return undefined;
         const timer = window.setTimeout(() => {
-            history.replace({ pathname: location.pathname, search: rowsSearch({ q: searchText, offset: 0, limit }) });
+            history.replace({ pathname: location.pathname, search: rowsSearch({ levelCode, status, q: searchText, offset: 0, limit }) });
         }, SEARCH_DEBOUNCE_MS);
         return () => window.clearTimeout(timer);
-    }, [searchText, q, limit, history, location.pathname]);
+    }, [searchText, q, limit, levelCode, status, history, location.pathname]);
 
     const { data, isLoading, isError } = useMockableEthosQuery(
-        ['fileRows', type, fileName, q, offset, limit],
-        config ? config.rowsUrl(fileName, { q, offset, limit }) : undefined,
+        ['fileRows', type, fileName, levelCode, status, q, offset, limit],
+        config ? config.rowsUrl(fileName, { q, offset, limit, levelCode, status }) : undefined,
         {
             mock: Boolean(config?.mock.rows),
             mockData: () => config.mockRows(fileName, { q, offset, limit }),
@@ -114,13 +115,13 @@ const FileDetailPage = () => {
     }
 
     const pagination = pageView(data, { offset, limit });
-    const goTo = (next) => history.push({ pathname: location.pathname, search: rowsSearch({ q, offset, limit, ...next }) });
+    const goTo = (next) => history.push({ pathname: location.pathname, search: rowsSearch({ ...context, q, offset, limit, ...next }) });
     const file = data?.file;
     const rows = data?.data ?? [];
 
     return (
         <div className={classes.page}>
-            <DashboardBreadcrumbs type={type} typeTitle={config.title} fileName={fileName} />
+            <DashboardBreadcrumbs type={type} typeTitle={config.title} fileName={fileName} context={context} />
             <Card>
                 <div className={classes.content}>
                     <div className={classes.header}>
@@ -150,7 +151,7 @@ const FileDetailPage = () => {
                     ) : (
                         <Paper>
                             <div className={classes.tableWrapper}>
-                                <RowsTable config={config} fileName={fileName} rows={rows} />
+                                <RowsTable config={config} fileName={fileName} rows={rows} context={context} />
                             </div>
                             <Pagination
                                 count={pagination.count}

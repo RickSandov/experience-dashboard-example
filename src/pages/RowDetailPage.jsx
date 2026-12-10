@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 import {
     Alert,
     Card,
@@ -19,7 +19,7 @@ import KeyValueTable from '../components/organisms/RowDetail/KeyValueTable';
 import BannerRecordsTable from '../components/organisms/RowDetail/BannerRecordsTable';
 import ApplicationFieldTabs from '../components/organisms/RowDetail/ApplicationFieldTabs';
 import { emptyBannerMessage, keyValueEntries, rowAlert } from '../domain/rowDetail';
-import { decodeSegment } from './routes';
+import { decodeSegment, readFileContext } from './routes';
 
 const useStyles = makeStyles({ name: 'RowDetailPage' })(() => ({
     page: {
@@ -81,6 +81,7 @@ const RowDetailPage = () => {
     const type = decodeSegment(params.type);
     const fileName = decodeSegment(params.fileName);
     const rowNumber = decodeSegment(params.rowNumber);
+    const { levelCode, status } = readFileContext(useLocation().search);
     const config = Object.hasOwn(CONFIGS, type) ? CONFIGS[type] : null;
 
     useEffect(() => {
@@ -88,8 +89,8 @@ const RowDetailPage = () => {
     }, [setPageTitle, fileName, rowNumber]);
 
     const { data, isLoading, isError } = useMockableEthosQuery(
-        ['fileRow', type, fileName, rowNumber],
-        config ? config.rowsUrl(fileName, { rowNumber }) : undefined,
+        ['fileRow', type, fileName, levelCode, status, rowNumber],
+        config ? config.rowsUrl(fileName, { rowNumber, levelCode, status }) : undefined,
         {
             mock: Boolean(config?.mock.rows),
             mockData: () => config.mockRows(fileName, { rowNumber }),
@@ -98,7 +99,7 @@ const RowDetailPage = () => {
     );
 
     const breadcrumbs = (
-        <DashboardBreadcrumbs type={type} typeTitle={config?.title} fileName={fileName} rowNumber={rowNumber} />
+        <DashboardBreadcrumbs type={type} typeTitle={config?.title} fileName={fileName} rowNumber={rowNumber} context={{ levelCode, status }} />
     );
 
     if (!config) {

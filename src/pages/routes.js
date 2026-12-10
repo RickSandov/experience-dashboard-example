@@ -41,19 +41,53 @@ const positiveInt = (value, fallback) => {
     return Number.isInteger(number) && number > 0 ? number : fallback;
 };
 
-/** Reads the file page query (?q=&offset=&limit=) with defaults for missing or invalid values. */
+const LEVEL_CODES = Object.freeze(['GR', 'UG']);
+const FILE_STATUSES = Object.freeze(['pending', 'processed']);
+const oneOf = (value, allowed) => (allowed.includes(value) ? value : '');
+
+/*
+ * File context: the level and status of the open file, which only the list response
+ * knows. Links from the list carry them in the query (?levelCode=&status=) so the file
+ * and row pages can send them to the rows pipeline, also after a reload.
+ */
+
+/** Reads ?levelCode=&status=; unknown or missing values become ''. */
+export function readFileContext(search) {
+    const params = new URLSearchParams(search);
+    return {
+        levelCode: oneOf(params.get('levelCode'), LEVEL_CODES),
+        status: oneOf(params.get('status'), FILE_STATUSES),
+    };
+}
+
+const appendContext = (params, { levelCode, status } = {}) => {
+    if (levelCode) params.set('levelCode', levelCode);
+    if (status) params.set('status', status);
+};
+
+/** '?levelCode=&status=' for a file link, skipping empty values; '' when both are empty. */
+export function contextSearch(context) {
+    const params = new URLSearchParams();
+    appendContext(params, context);
+    const query = params.toString();
+    return query ? `?${query}` : '';
+}
+
+/** Reads the file page query (file context, ?q=&offset=&limit=) with defaults for missing or invalid values. */
 export function readRowsQuery(search) {
     const params = new URLSearchParams(search);
     return {
         q: params.get('q') ?? '',
         offset: nonNegativeInt(params.get('offset'), 0),
         limit: positiveInt(params.get('limit'), DEFAULT_LIMIT),
+        ...readFileContext(search),
     };
 }
 
-/** Writes the file page query, omitting default values; '' when everything is default. */
-export function rowsSearch({ q, offset, limit }) {
+/** Writes the file page query, keeping the file context and omitting default values; '' when empty. */
+export function rowsSearch({ q, offset, limit, levelCode, status }) {
     const params = new URLSearchParams();
+    appendContext(params, { levelCode, status });
     if (q) params.set('q', q);
     if (offset) params.set('offset', String(offset));
     if (limit && limit !== DEFAULT_LIMIT) params.set('limit', String(limit));

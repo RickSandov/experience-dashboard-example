@@ -52,9 +52,9 @@ test('listUrl sends every set filter, encoded', () => {
     });
 });
 
-test('rowsUrl sends fileName, q and page', () => {
-    assert.deepEqual(parse(CONFIGS.applications.rowsUrl('a b.csv', { q: 'Ana', offset: 25, limit: 25 })).params, {
-        fileName: 'a b.csv', q: 'Ana', offset: '25', limit: '25',
+test('rowsUrl sends fileName, the file type, level and status, q and page', () => {
+    assert.deepEqual(parse(CONFIGS.applications.rowsUrl('a b.csv', { q: 'Ana', offset: 25, limit: 25, levelCode: 'GR', status: 'pending' })).params, {
+        fileName: 'a b.csv', type: 'applications', levelCode: 'GR', status: 'pending', q: 'Ana', offset: '25', limit: '25',
     });
 });
 
@@ -62,8 +62,10 @@ test('rowsUrl omits an empty q', () => {
     assert.equal('q' in parse(CONFIGS.applications.rowsUrl('a.csv', { q: '', offset: 0, limit: 25 })).params, false);
 });
 
-test('rowsUrl with rowNumber sends only fileName and rowNumber', () => {
-    assert.deepEqual(parse(CONFIGS.decisions.rowsUrl('d.csv', { rowNumber: 7, offset: 25, q: 'x' })).params, { fileName: 'd.csv', rowNumber: '7' });
+test('rowsUrl with rowNumber sends the file identity and rowNumber, no search or page', () => {
+    assert.deepEqual(parse(CONFIGS.decisions.rowsUrl('d.csv', { rowNumber: 7, offset: 25, q: 'x', levelCode: 'UG', status: 'processed' })).params, {
+        fileName: 'd.csv', type: 'decisions', levelCode: 'UG', status: 'processed', rowNumber: '7',
+    });
 });
 
 test('downloadUrl sends type and fileName', () => {

@@ -48,9 +48,14 @@ export function makeFileTypeConfig({ type, title, rowsPipeline, rowColumns, matc
             ['type', type], ['levelCode', levelCode], ['status', status], ['receivedFrom', receivedFrom], ['receivedTo', receivedTo],
             ['fileName', fileName], ['order', order], ['offset', offset], ['limit', limit],
         ]),
-        rowsUrl: (fileName, { q, offset, limit, rowNumber } = {}) => (rowNumber != null
-            ? withQuery(rowsPipeline, [['fileName', fileName], ['rowNumber', rowNumber]])
-            : withQuery(rowsPipeline, [['fileName', fileName], ['q', q], ['offset', offset], ['limit', limit]])),
+        // The file's identity (type, level, status) goes with every rows call; level and
+        // status come from the list via the page URL (src/pages/routes.js, file context).
+        rowsUrl: (fileName, { q, offset, limit, rowNumber, levelCode, status } = {}) => {
+            const file = [['fileName', fileName], ['type', type], ['levelCode', levelCode], ['status', status]];
+            return rowNumber != null
+                ? withQuery(rowsPipeline, [...file, ['rowNumber', rowNumber]])
+                : withQuery(rowsPipeline, [...file, ['q', q], ['offset', offset], ['limit', limit]]);
+        },
         downloadUrl: (fileName) => withQuery(DOWNLOAD_PIPELINE, [['type', type], ['fileName', fileName]]),
         // Flip an endpoint to false once its pipeline is live (spec § Data flow).
         mock: Object.freeze({ list: true, rows: true, download: true }),

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { FILE_ROUTE, ROW_ROUTE, filePath, rowPath, encodeSegment, decodeSegment, readRowsQuery, rowsSearch } from './routes.js';
+import { FILE_ROUTE, ROW_ROUTE, filePath, rowPath, encodeSegment, decodeSegment, readRowsQuery, rowsSearch, readFileContext, contextSearch } from './routes.js';
 
 test('route patterns follow the spec', () => {
     assert.equal(FILE_ROUTE, '/files/:type/:fileName');
@@ -33,13 +33,13 @@ test('decodeSegment returns hand-typed invalid input as is and treats undefined 
 });
 
 test('readRowsQuery reads q, offset and limit with defaults', () => {
-    assert.deepEqual(readRowsQuery('?q=Ana&offset=25&limit=50'), { q: 'Ana', offset: 25, limit: 50 });
-    assert.deepEqual(readRowsQuery(''), { q: '', offset: 0, limit: 25 });
+    assert.deepEqual(readRowsQuery('?q=Ana&offset=25&limit=50'), { q: 'Ana', offset: 25, limit: 50, levelCode: '', status: '' });
+    assert.deepEqual(readRowsQuery(''), { q: '', offset: 0, limit: 25, levelCode: '', status: '' });
 });
 
 test('readRowsQuery ignores invalid numbers', () => {
-    assert.deepEqual(readRowsQuery('?offset=-5&limit=abc'), { q: '', offset: 0, limit: 25 });
-    assert.deepEqual(readRowsQuery('?offset=2.5&limit=0'), { q: '', offset: 0, limit: 25 });
+    assert.deepEqual(readRowsQuery('?offset=-5&limit=abc'), { q: '', offset: 0, limit: 25, levelCode: '', status: '' });
+    assert.deepEqual(readRowsQuery('?offset=2.5&limit=0'), { q: '', offset: 0, limit: 25, levelCode: '', status: '' });
 });
 
 test('rowsSearch writes only non-default values', () => {
@@ -49,10 +49,29 @@ test('rowsSearch writes only non-default values', () => {
 });
 
 test('rowsSearch and readRowsQuery round-trip', () => {
-    const query = { q: 'Ríos & co', offset: 50, limit: 50 };
+    const query = { q: 'Ríos & co', offset: 50, limit: 50, levelCode: 'UG', status: 'processed' };
     assert.deepEqual(readRowsQuery(rowsSearch(query)), query);
 });
 
 test('readRowsQuery ignores a fractional limit', () => {
     assert.equal(readRowsQuery('?limit=2.5').limit, 25);
+});
+
+test('readFileContext reads the file level and status from the query', () => {
+    assert.deepEqual(readFileContext('?levelCode=GR&status=pending&q=x'), { levelCode: 'GR', status: 'pending' });
+});
+
+test('readFileContext drops unknown values and missing keys', () => {
+    assert.deepEqual(readFileContext('?levelCode=XX&status=done'), { levelCode: '', status: '' });
+    assert.deepEqual(readFileContext(''), { levelCode: '', status: '' });
+});
+
+test('contextSearch writes level and status, skipping empty ones', () => {
+    assert.equal(contextSearch({ levelCode: 'UG', status: 'processed' }), '?levelCode=UG&status=processed');
+    assert.equal(contextSearch({ levelCode: 'GR', status: '' }), '?levelCode=GR');
+    assert.equal(contextSearch({}), '');
+});
+
+test('rowsSearch keeps the file context next to q and the page', () => {
+    assert.equal(rowsSearch({ q: 'ana', offset: 25, limit: 25, levelCode: 'GR', status: 'pending' }), '?levelCode=GR&status=pending&q=ana&offset=25');
 });

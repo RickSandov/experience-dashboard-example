@@ -11,7 +11,7 @@ import {
 import StatusBadge from './StatusBadge';
 import { matchLabel } from '../../../domain/matchers';
 import { fieldText } from '../../../domain/rowDetail';
-import { rowPath } from '../../../pages/routes';
+import { contextSearch, rowPath } from '../../../pages/routes';
 
 /**
  * RowsTable
@@ -24,17 +24,18 @@ import { rowPath } from '../../../pages/routes';
  * @param {Object} props.config - file type config
  * @param {string} props.fileName
  * @param {Array} props.rows - RowEnvelope[]
+ * @param {{ levelCode?: string, status?: string }} [props.context] - file context kept in row links
  */
-const RowsTable = ({ config, fileName, rows }) => {
+const RowsTable = ({ config, fileName, rows, context }) => {
     const history = useHistory();
 
     const renderCell = (column, row) => {
         const value = column.value(row);
         if (column.id === 'rowNumber') {
-            const to = rowPath(config.type, fileName, row.rowNumber);
+            const to = { pathname: rowPath(config.type, fileName, row.rowNumber), search: contextSearch(context) };
             return (
                 <TextLink
-                    href={history.createHref({ pathname: to })}
+                    href={history.createHref(to)}
                     onClick={(event) => {
                         event.preventDefault();
                         history.push(to);

@@ -45,6 +45,9 @@ paths:
       summary: Rows of an applications file with the Banner admission application
       parameters: &rowParams
         - { name: fileName, in: query, required: true, schema: { type: string } }
+        - { name: type, in: query, required: true, schema: { $ref: '#/components/schemas/FileType' }, description: the type of the open file (same value the list was called with) }
+        - { name: levelCode, in: query, schema: { $ref: '#/components/schemas/LevelCode' }, description: 'level of the open file, from its list entry; absent when the page was opened from a link without it' }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/FileStatus' }, description: 'status of the open file, from its list entry; absent when the page was opened from a link without it' }
         - { name: q, in: query, schema: { type: string }, description: 'matches sisId, refPersonId/refId, applicationId, firstName, lastName (case-insensitive contains)' }
         - $ref: '#/components/parameters/offset'
         - $ref: '#/components/parameters/limit'

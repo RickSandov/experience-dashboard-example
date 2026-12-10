@@ -18,7 +18,7 @@ import useMockableEthosQuery from '../../../hooks/useMockableEthosQuery';
 import { pageView } from '../../../domain/pagination';
 import { formatDateTime, formatFileSize } from '../../../domain/format';
 import { SORT_COLUMN, orderFromSorting, sortingState } from '../../../domain/fileListSort';
-import { filePath } from '../../../pages/routes';
+import { contextSearch, filePath } from '../../../pages/routes';
 import DashboardFilterBar from '../../molecules/Dashboard/DashboardFilterBar';
 import DownloadFileButton from '../../molecules/Dashboard/DownloadFileButton';
 import StatusBadge from '../../molecules/Dashboard/StatusBadge';
@@ -59,17 +59,21 @@ const fileColumns = ({ config, history }) => [
         accessorKey: 'fileName',
         header: 'File name',
         filterVariant: 'text',
-        Cell: ({ row }) => (
-            <TextLink
-                href={history.createHref({ pathname: filePath(config.type, row.original.fileName) })}
-                onClick={(event) => {
-                    event.preventDefault();
-                    history.push(filePath(config.type, row.original.fileName));
-                }}
-            >
-                {row.original.fileName}
-            </TextLink>
-        ),
+        Cell: ({ row }) => {
+            // The link carries the file's level and status for the rows pipeline.
+            const to = { pathname: filePath(config.type, row.original.fileName), search: contextSearch(row.original) };
+            return (
+                <TextLink
+                    href={history.createHref(to)}
+                    onClick={(event) => {
+                        event.preventDefault();
+                        history.push(to);
+                    }}
+                >
+                    {row.original.fileName}
+                </TextLink>
+            );
+        },
     },
     {
         accessorKey: 'levelCode',
