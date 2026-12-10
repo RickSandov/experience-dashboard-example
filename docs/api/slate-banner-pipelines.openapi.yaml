@@ -201,9 +201,9 @@ components:
 
     FileSummary:
       type: object
-      required: [filename, type, status, levelCode, receivedAt, fileSizeKb]
+      required: [fileName, type, status, levelCode, receivedAt, fileSizeKb]
       properties:
-        filename: { type: string }
+        fileName: { type: string }
         type: { $ref: '#/components/schemas/FileType' }
         status: { $ref: '#/components/schemas/FileStatus' }
         levelCode: { $ref: '#/components/schemas/LevelCode' }

@@ -30,7 +30,7 @@ export function pageFiles(files, params) {
         .filter((file) => !status || file.status === status)
         .filter((file) => !receivedFrom || day(file.receivedAt) >= receivedFrom)
         .filter((file) => !receivedTo || day(file.receivedAt) <= receivedTo)
-        .filter((file) => !fileName || lower(file.filename).includes(lower(fileName)))
+        .filter((file) => !fileName || lower(file.fileName).includes(lower(fileName)))
         .sort((a, b) => direction * a.receivedAt.localeCompare(b.receivedAt));
     return { total: matches.length, ...page, data: matches.slice(page.offset, page.offset + page.limit) };
 }

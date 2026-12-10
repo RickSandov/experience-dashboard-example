@@ -130,7 +130,7 @@ test('mockListResponse pages API-shaped files without mock-only keys', async () 
     const { mockListResponse } = await import('./files.js');
     const page = mockListResponse({ type: 'applications', limit: 2 });
     assert.deepEqual({ total: page.total, count: page.data.length }, { total: 3, count: 2 });
-    assert.deepEqual(Object.keys(page.data[0]).sort(), ['fileSizeKb', 'filename', 'levelCode', 'receivedAt', 'status', 'type']);
+    assert.deepEqual(Object.keys(page.data[0]).sort(), ['fileName', 'fileSizeKb', 'levelCode', 'receivedAt', 'status', 'type']);
     assert.ok(page.data.every((file) => Number.isInteger(file.fileSizeKb) && file.fileSizeKb > 0));
 });
 

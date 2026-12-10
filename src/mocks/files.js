@@ -36,11 +36,11 @@ export const MOCK_FILES = Object.freeze([
 ]);
 
 /**
- * The file as the API returns it: { filename, type, status, levelCode, receivedAt, fileSizeKb }.
- * Mock records keep fileName, totalRows and seed for building rows; none of them is sent.
+ * The file as the API returns it: { fileName, type, status, levelCode, receivedAt, fileSizeKb }.
+ * Mock records also keep totalRows and seed for building rows; neither is sent.
  */
 export const mockFileSummary = (file) => ({
-    filename: file.fileName,
+    fileName: file.fileName,
     type: file.type,
     status: file.status,
     levelCode: file.levelCode,

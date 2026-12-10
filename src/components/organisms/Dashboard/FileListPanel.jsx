@@ -56,18 +56,18 @@ const useStyles = makeStyles({ name: 'FileListPanel' })(() => ({
  */
 const fileColumns = ({ config, history }) => [
     {
-        accessorKey: 'filename',
+        accessorKey: 'fileName',
         header: 'File name',
         filterVariant: 'text',
         Cell: ({ row }) => (
             <TextLink
-                href={history.createHref({ pathname: filePath(config.type, row.original.filename) })}
+                href={history.createHref({ pathname: filePath(config.type, row.original.fileName) })}
                 onClick={(event) => {
                     event.preventDefault();
-                    history.push(filePath(config.type, row.original.filename));
+                    history.push(filePath(config.type, row.original.fileName));
                 }}
             >
-                {row.original.filename}
+                {row.original.fileName}
             </TextLink>
         ),
     },
@@ -106,7 +106,7 @@ const fileColumns = ({ config, history }) => [
         id: 'download',
         header: 'Download',
         enableColumnFilter: false,
-        Cell: ({ row }) => <DownloadFileButton config={config} fileName={row.original.filename} />,
+        Cell: ({ row }) => <DownloadFileButton config={config} fileName={row.original.fileName} />,
     },
 ].map((column) => ({ enableSorting: false, ...column }));
 
@@ -166,7 +166,7 @@ const FileListPanel = ({ config }) => {
                     <AdvancedTable
                         columns={columns}
                         data={files}
-                        getRowId={(file) => file.filename}
+                        getRowId={(file) => file.fileName}
                         // Not the showColumnFilters prop: in EDS it also turns on manualFiltering,
                         // which would stop the in-browser column filters.
                         initialState={{ showColumnFilters: true }}
