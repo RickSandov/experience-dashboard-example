@@ -22,3 +22,8 @@ test('a missing status is neutral and labelled Unknown', () => {
 test('inherited object keys are not treated as known statuses', () => {
     assert.deepEqual(resultStatusView('toString'), { label: 'toString', tone: 'neutral' });
 });
+
+test('resultStatusView matches statuses in any case', () => {
+    assert.deepEqual(resultStatusView('Processed'), resultStatusView('processed'));
+    assert.deepEqual(resultStatusView('NOTFOUND'), resultStatusView('notFound'));
+});

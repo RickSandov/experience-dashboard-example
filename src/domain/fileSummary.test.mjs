@@ -18,3 +18,7 @@ test('processedAtOf: a pending file has no processed date', () => {
     assert.equal(processedAtOf({ status: 'pending', receivedAt: RECEIVED, processedAt: '2026-11-11T09:00:00Z' }), null);
     assert.equal(processedAtOf(null), null);
 });
+
+test('processedAtOf: status is read in any case', () => {
+    assert.equal(processedAtOf({ status: 'Processed', receivedAt: RECEIVED }), RECEIVED);
+});

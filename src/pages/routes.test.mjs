@@ -75,3 +75,8 @@ test('contextSearch writes level and status, skipping empty ones', () => {
 test('rowsSearch keeps the file context next to q and the page', () => {
     assert.equal(rowsSearch({ q: 'ana', offset: 25, limit: 25, levelCode: 'GR', status: 'pending' }), '?levelCode=GR&status=pending&q=ana&offset=25');
 });
+
+test('file context accepts the pipeline status in any case and sends it lowercase', () => {
+    assert.equal(contextSearch({ levelCode: 'GR', status: 'Processed' }), '?levelCode=GR&status=processed');
+    assert.deepEqual(readFileContext('?levelCode=gr&status=PENDING'), { levelCode: 'GR', status: 'pending' });
+});

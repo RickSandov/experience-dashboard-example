@@ -44,6 +44,9 @@ const positiveInt = (value, fallback) => {
 const LEVEL_CODES = Object.freeze(['GR', 'UG']);
 const FILE_STATUSES = Object.freeze(['pending', 'processed']);
 const oneOf = (value, allowed) => (allowed.includes(value) ? value : '');
+// The files pipeline may send any case ("Processed"); the rows pipelines get GR/UG and pending/processed.
+const levelOf = (value) => oneOf(String(value ?? '').trim().toUpperCase(), LEVEL_CODES);
+const statusOf = (value) => oneOf(String(value ?? '').trim().toLowerCase(), FILE_STATUSES);
 
 /*
  * File context: the level and status of the open file, which only the list response
@@ -55,14 +58,16 @@ const oneOf = (value, allowed) => (allowed.includes(value) ? value : '');
 export function readFileContext(search) {
     const params = new URLSearchParams(search);
     return {
-        levelCode: oneOf(params.get('levelCode'), LEVEL_CODES),
-        status: oneOf(params.get('status'), FILE_STATUSES),
+        levelCode: levelOf(params.get('levelCode')),
+        status: statusOf(params.get('status')),
     };
 }
 
 const appendContext = (params, { levelCode, status } = {}) => {
-    if (levelCode) params.set('levelCode', levelCode);
-    if (status) params.set('status', status);
+    const level = levelOf(levelCode);
+    const fileStatus = statusOf(status);
+    if (level) params.set('levelCode', level);
+    if (fileStatus) params.set('status', fileStatus);
 };
 
 /** '?levelCode=&status=' for a file link, skipping empty values; '' when both are empty. */

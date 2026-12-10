@@ -16,6 +16,9 @@ export const RESULT_STATUS = Object.freeze({
  * @returns {{ label: string, tone: 'info'|'success'|'warning'|'error'|'neutral' }}
  */
 export function resultStatusView(status) {
-    if (Object.hasOwn(RESULT_STATUS, status ?? '')) return { ...RESULT_STATUS[status] };
+    // Case-insensitive: the files pipeline may send "Processed".
+    const wanted = String(status ?? '').trim().toLowerCase();
+    const key = Object.keys(RESULT_STATUS).find((name) => name.toLowerCase() === wanted);
+    if (key) return { ...RESULT_STATUS[key] };
     return { label: status ? String(status) : 'Unknown', tone: 'neutral' };
 }

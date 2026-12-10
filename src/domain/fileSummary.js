@@ -6,6 +6,6 @@
  * @returns {string|null}
  */
 export function processedAtOf(file) {
-    if (file?.status !== 'processed') return null;
+    if (String(file?.status ?? '').trim().toLowerCase() !== 'processed') return null;
     return file.processedAt || file.receivedAt || null;
 }
