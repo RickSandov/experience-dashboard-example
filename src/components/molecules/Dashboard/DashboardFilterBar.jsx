@@ -73,7 +73,6 @@ const DashboardFilterBar = ({ filters, values, onChange }) => {
                                 fullWidth
                                 onChange={handleEventChange(key)}
                             >
-                                <DropdownItem label="All" value="" />
                                 {options?.map((option) => (
                                     <DropdownItem
                                         key={option.value}

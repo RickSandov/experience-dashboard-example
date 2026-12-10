@@ -16,7 +16,7 @@ import { spacing400 } from '@ellucian/react-design-system/core/styles/tokens';
 import useDashboardStore from '../../../store/useDashboardStore';
 import useMockableEthosQuery from '../../../hooks/useMockableEthosQuery';
 import { pageView } from '../../../domain/pagination';
-import { formatDateTime } from '../../../domain/format';
+import { formatDateTime, formatFileSize } from '../../../domain/format';
 import { SORT_COLUMN, orderFromSorting, sortingState } from '../../../domain/fileListSort';
 import { filePath } from '../../../pages/routes';
 import DashboardFilterBar from '../../molecules/Dashboard/DashboardFilterBar';
@@ -56,18 +56,18 @@ const useStyles = makeStyles({ name: 'FileListPanel' })(() => ({
  */
 const fileColumns = ({ config, history }) => [
     {
-        accessorKey: 'fileName',
+        accessorKey: 'filename',
         header: 'File name',
         filterVariant: 'text',
         Cell: ({ row }) => (
             <TextLink
-                href={history.createHref({ pathname: filePath(config.type, row.original.fileName) })}
+                href={history.createHref({ pathname: filePath(config.type, row.original.filename) })}
                 onClick={(event) => {
                     event.preventDefault();
-                    history.push(filePath(config.type, row.original.fileName));
+                    history.push(filePath(config.type, row.original.filename));
                 }}
             >
-                {row.original.fileName}
+                {row.original.filename}
             </TextLink>
         ),
     },
@@ -87,12 +87,6 @@ const fileColumns = ({ config, history }) => [
         enableSorting: true,
     },
     {
-        id: 'processedAt',
-        accessorFn: (file) => formatDateTime(file.processedAt),
-        header: 'Processed',
-        filterVariant: 'text',
-    },
-    {
         accessorKey: 'status',
         header: 'Status',
         filterVariant: 'select',
@@ -100,18 +94,19 @@ const fileColumns = ({ config, history }) => [
         Cell: ({ row }) => <StatusBadge status={row.original.status} />,
     },
     {
-        id: 'totalRows',
-        accessorFn: (file) => file.totalRows ?? 0,
-        header: 'Rows',
+        // The pipeline sends the size in KB; the range filter works in KB too.
+        accessorKey: 'fileSizeKb',
+        header: 'File size',
+        Cell: ({ row }) => formatFileSize(row.original.fileSizeKb),
         filterVariant: 'range',
         filterFn: 'between',
-        size: 120,
+        size: 140,
     },
     {
         id: 'download',
         header: 'Download',
         enableColumnFilter: false,
-        Cell: ({ row }) => <DownloadFileButton config={config} fileName={row.original.fileName} />,
+        Cell: ({ row }) => <DownloadFileButton config={config} fileName={row.original.filename} />,
     },
 ].map((column) => ({ enableSorting: false, ...column }));
 
@@ -171,7 +166,7 @@ const FileListPanel = ({ config }) => {
                     <AdvancedTable
                         columns={columns}
                         data={files}
-                        getRowId={(file) => file.fileName}
+                        getRowId={(file) => file.filename}
                         // Not the showColumnFilters prop: in EDS it also turns on manualFiltering,
                         // which would stop the in-browser column filters.
                         initialState={{ showColumnFilters: true }}

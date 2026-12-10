@@ -2,14 +2,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { pageFiles, pageRows } from './mockPager.js';
 
-const file = (fileName, type, status, receivedAt, levelCode = 'UG') => ({ fileName, type, status, receivedAt, processedAt: null, totalRows: 1, levelCode });
+const file = (filename, type, status, receivedAt, levelCode = 'UG') => ({ filename, type, status, levelCode, receivedAt, fileSizeKb: 1 });
 const FILES = [
     file('apps_1.csv', 'applications', 'processed', '2026-11-01T10:00:00Z'),
     file('apps_2.csv', 'applications', 'pending', '2026-11-03T10:00:00Z', 'GR'),
     file('apps_3.csv', 'applications', 'processed', '2026-11-05T23:59:00Z'),
     file('dec_1.csv', 'decisions', 'processed', '2026-11-02T10:00:00Z'),
 ];
-const names = (page) => page.data.map((f) => f.fileName);
+const names = (page) => page.data.map((f) => f.filename);
 
 test('pageFiles keeps only the requested type, newest first', () => {
     assert.deepEqual(names(pageFiles(FILES, { type: 'applications' })), ['apps_3.csv', 'apps_2.csv', 'apps_1.csv']);

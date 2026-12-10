@@ -201,15 +201,14 @@ components:
 
     FileSummary:
       type: object
-      required: [fileName, type, status, levelCode, receivedAt]
+      required: [filename, type, status, levelCode, receivedAt, fileSizeKb]
       properties:
-        fileName: { type: string }
+        filename: { type: string }
         type: { $ref: '#/components/schemas/FileType' }
         status: { $ref: '#/components/schemas/FileStatus' }
         levelCode: { $ref: '#/components/schemas/LevelCode' }
         receivedAt: { type: string, format: date-time }
-        processedAt: { type: string, format: date-time, nullable: true }
-        totalRows: { type: integer, nullable: true, description: data rows excluding header; null if not cheap to compute }
+        fileSizeKb: { type: number, minimum: 0, description: file size in kilobytes }
 
     FileRowsEnvelope:
       type: object

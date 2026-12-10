@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { EMPTY_VALUE, formatDate, formatDateTime, displayValue } from './format.js';
+import { EMPTY_VALUE, formatDate, formatDateTime, formatFileSize, displayValue } from './format.js';
 
 const UTC = { timeZone: 'UTC' };
 
@@ -49,4 +49,20 @@ test('formatDate: compact YYYYMMDD dates only when the caller says the field is 
 
 test('displayValue shows the placeholder only for empty values', () => {
     assert.deepEqual([displayValue(''), displayValue(null), displayValue(undefined), displayValue(0), displayValue('UG')], [EMPTY_VALUE, EMPTY_VALUE, EMPTY_VALUE, '0', 'UG']);
+});
+
+test('formatFileSize shows kilobytes under 1 MB', () => {
+    assert.deepEqual([formatFileSize(0), formatFileSize(1), formatFileSize(512), formatFileSize(1023.4)], ['0 KB', '1 KB', '512 KB', '1,023.4 KB']);
+});
+
+test('formatFileSize switches to MB and GB with one decimal', () => {
+    assert.deepEqual([formatFileSize(1024), formatFileSize(1536), formatFileSize(1024 * 1024 * 2.25)], ['1 MB', '1.5 MB', '2.3 GB']);
+});
+
+test('formatFileSize accepts numeric strings', () => {
+    assert.equal(formatFileSize('2048'), '2 MB');
+});
+
+test('formatFileSize: missing values show the placeholder, others as received', () => {
+    assert.deepEqual([formatFileSize(null), formatFileSize(undefined), formatFileSize(''), formatFileSize('big'), formatFileSize(-5)], [EMPTY_VALUE, EMPTY_VALUE, EMPTY_VALUE, 'big', '-5']);
 });

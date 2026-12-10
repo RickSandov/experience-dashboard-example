@@ -59,5 +59,26 @@ export function formatDateTime(value, options) {
     return formatDate(value, options) ?? String(value);
 }
 
+const SIZE_UNITS = Object.freeze(['KB', 'MB', 'GB']);
+
+/**
+ * Readable size for a value in kilobytes (the files pipeline sends KB): '512 KB',
+ * '1.5 MB', '2.3 GB'. Empty → placeholder; not a non-negative number → shown as received.
+ * @param {number|string|null|undefined} kilobytes
+ * @returns {string}
+ */
+export function formatFileSize(kilobytes) {
+    if (kilobytes === '' || kilobytes == null) return EMPTY_VALUE;
+    const size = Number(kilobytes);
+    if (!Number.isFinite(size) || size < 0) return String(kilobytes);
+    let value = size;
+    let unit = 0;
+    while (value >= 1024 && unit < SIZE_UNITS.length - 1) {
+        value /= 1024;
+        unit += 1;
+    }
+    return `${value.toLocaleString(LOCALE, { maximumFractionDigits: 1 })} ${SIZE_UNITS[unit]}`;
+}
+
 /** Cell text: the placeholder for '', null or undefined; everything else as a string. */
 export const displayValue = (value) => (value === '' || value == null ? EMPTY_VALUE : String(value));

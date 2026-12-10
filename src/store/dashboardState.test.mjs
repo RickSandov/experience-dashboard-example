@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { FILE_TYPES, DEFAULT_LIMIT, initialDashboardState, withActiveTab, withFilter, withOffset } from './dashboardState.js';
 
-const EMPTY = { levelCode: '', status: '', receivedFrom: '', receivedTo: '', fileName: '', order: 'desc', offset: 0, limit: DEFAULT_LIMIT };
+const EMPTY = { levelCode: 'GR', status: 'pending', receivedFrom: '', receivedTo: '', fileName: '', order: 'desc', offset: 0, limit: DEFAULT_LIMIT };
 
 test('file types come in tab order', () => {
     assert.deepEqual(FILE_TYPES, ['applications', 'bannerIds', 'decisions', 'deposits']);
@@ -17,8 +17,8 @@ test('initial state opens applications with empty filters for every type', () =>
 
 test('initial state is a fresh object each time', () => {
     const a = initialDashboardState();
-    a.filters.decisions.status = 'pending';
-    assert.equal(initialDashboardState().filters.decisions.status, '');
+    a.filters.decisions.status = 'processed';
+    assert.equal(initialDashboardState().filters.decisions.status, 'pending');
 });
 
 test('withActiveTab switches to a known type', () => {

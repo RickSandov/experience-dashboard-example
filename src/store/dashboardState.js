@@ -10,7 +10,8 @@ export const DEFAULT_LIMIT = 25;
 /** Sort orders of the file list by receivedAt (backend `order` param). */
 export const SORT_ORDERS = Object.freeze(['desc', 'asc']);
 
-const emptyFilters = () => ({ levelCode: '', status: '', receivedFrom: '', receivedTo: '', fileName: '', order: 'desc', offset: 0, limit: DEFAULT_LIMIT });
+/** The list opens on graduate, pending files; Level and Status have no "All" option. */
+const emptyFilters = () => ({ levelCode: 'GR', status: 'pending', receivedFrom: '', receivedTo: '', fileName: '', order: 'desc', offset: 0, limit: DEFAULT_LIMIT });
 
 /** @returns {{ activeTab: string, filters: Record<string, { levelCode: string, status: string, receivedFrom: string, receivedTo: string, fileName: string, order: 'desc'|'asc', offset: number, limit: number }> }} */
 export const initialDashboardState = () => ({

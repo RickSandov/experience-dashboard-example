@@ -20,7 +20,7 @@ import DashboardBreadcrumbs from '../components/molecules/Dashboard/DashboardBre
 import DownloadFileButton from '../components/molecules/Dashboard/DownloadFileButton';
 import RowsTable from '../components/molecules/Dashboard/RowsTable';
 import StatusBadge from '../components/molecules/Dashboard/StatusBadge';
-import { formatDateTime, displayValue } from '../domain/format';
+import { formatDateTime, formatFileSize, displayValue } from '../domain/format';
 import { pageView } from '../domain/pagination';
 import { decodeSegment, readRowsQuery, rowsSearch } from './routes';
 
@@ -131,8 +131,8 @@ const FileDetailPage = () => {
                         <div className={classes.facts}>
                             <StatusBadge status={file.status} />
                             <Typography>Received: {formatDateTime(file.receivedAt)}</Typography>
-                            <Typography>Processed: {formatDateTime(file.processedAt)}</Typography>
-                            <Typography>Rows: {displayValue(file.totalRows)}</Typography>
+                            <Typography>Level: {displayValue(file.levelCode)}</Typography>
+                            <Typography>Size: {formatFileSize(file.fileSizeKb)}</Typography>
                         </div>
                     ) : null}
                     <TextField

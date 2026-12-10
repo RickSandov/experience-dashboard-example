@@ -130,7 +130,8 @@ test('mockListResponse pages API-shaped files without mock-only keys', async () 
     const { mockListResponse } = await import('./files.js');
     const page = mockListResponse({ type: 'applications', limit: 2 });
     assert.deepEqual({ total: page.total, count: page.data.length }, { total: 3, count: 2 });
-    assert.deepEqual(Object.keys(page.data[0]).sort(), ['fileName', 'levelCode', 'processedAt', 'receivedAt', 'status', 'totalRows', 'type']);
+    assert.deepEqual(Object.keys(page.data[0]).sort(), ['fileSizeKb', 'filename', 'levelCode', 'receivedAt', 'status', 'type']);
+    assert.ok(page.data.every((file) => Number.isInteger(file.fileSizeKb) && file.fileSizeKb > 0));
 });
 
 test('mockRowsResponse pages a file and returns its API-shaped summary', async () => {
@@ -143,4 +144,11 @@ test('mockRowsResponse pages a file and returns its API-shaped summary', async (
 test('mockRowsResponse rejects an unknown file like the API 404', async () => {
     const { mockRowsResponse } = await import('./files.js');
     assert.throws(() => mockRowsResponse('nope.csv', {}), /File not found: nope.csv/);
+});
+
+test('the default list view (Graduate, Pending) has a file for every type', async () => {
+    const { mockListResponse } = await import('./files.js');
+    for (const type of TYPES) {
+        assert.ok(mockListResponse({ type, levelCode: 'GR', status: 'pending' }).total > 0, type);
+    }
 });

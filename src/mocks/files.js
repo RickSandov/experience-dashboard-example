@@ -18,7 +18,6 @@ const mockFile = (type, fileName, status, receivedAt, totalRows, seed, levelCode
     levelCode,
     status,
     receivedAt,
-    processedAt: status === 'processed' ? receivedAt.replace(/T\d\d/, 'T23') : null,
     totalRows,
     seed,
 });
@@ -27,7 +26,7 @@ const mockFile = (type, fileName, status, receivedAt, totalRows, seed, levelCode
 export const MOCK_FILES = Object.freeze([
     mockFile('applications', 'applications_20261101.csv', 'processed', '2026-11-01T08:00:00Z', 32, 0),
     mockFile('applications', 'applications_20261105.csv', 'processed', '2026-11-05T08:00:00Z', 6, 100, 'GR'),
-    mockFile('applications', 'applications_20261110.csv', 'pending', '2026-11-10T08:00:00Z', 4, 200),
+    mockFile('applications', 'applications_20261110.csv', 'pending', '2026-11-10T08:00:00Z', 4, 200, 'GR'),
     mockFile('bannerIds', 'bannerids_20261102.csv', 'processed', '2026-11-02T09:00:00Z', 10, 0),
     mockFile('bannerIds', 'bannerids_20261110.csv', 'pending', '2026-11-10T09:00:00Z', 3, 100, 'GR'),
     mockFile('decisions', 'decisions_20261104.csv', 'processed', '2026-11-04T10:00:00Z', 12, 0),
@@ -36,8 +35,19 @@ export const MOCK_FILES = Object.freeze([
     mockFile('deposits', 'deposits_20261110.csv', 'pending', '2026-11-10T11:00:00Z', 3, 100, 'GR'),
 ]);
 
-/** The file as the API returns it (no mock-only keys). */
-export const mockFileSummary = (file) => Object.fromEntries(Object.entries(file).filter(([key]) => key !== 'seed'));
+/**
+ * The file as the API returns it: { filename, type, status, levelCode, receivedAt, fileSizeKb }.
+ * Mock records keep fileName, totalRows and seed for building rows; none of them is sent.
+ */
+export const mockFileSummary = (file) => ({
+    filename: file.fileName,
+    type: file.type,
+    status: file.status,
+    levelCode: file.levelCode,
+    receivedAt: file.receivedAt,
+    // Roughly 2.4 KB per CSV row, at least 1 KB.
+    fileSizeKb: Math.max(1, Math.round(file.totalRows * 2.4)),
+});
 
 export const findMockFile = (fileName) => MOCK_FILES.find((file) => file.fileName === fileName) ?? null;
 
