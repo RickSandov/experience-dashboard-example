@@ -4,9 +4,9 @@ module.exports = {
     cards: [{
         type: 'SlateBannerDashboardCard',
         source: './src/cards/SlateBannerDashboardCard',
-        title: 'SlateBannerDashboard Card',
-        displayCardType: 'SlateBannerDashboard Card',
-        description: 'This is an introductory card to the Ellucian Experience SDK',
+        title: 'SlateBannerDashboard',
+        displayCardType: 'SlateBannerDashboard',
+        description: 'Card to access Slate-Banner dashboard',
         pageRoute: {
             route: '/',
             excludeClickSelectors: ['a']

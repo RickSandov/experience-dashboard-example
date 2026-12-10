@@ -1,7 +1,7 @@
 {
   "name": "SlateBannerDashboard",
-  "version": "1.0.0",
-  "description": "Description of SlateBannerDashboard",
+  "version": "0.0.1",
+  "description": "Custom Compass Extension for Slate-Banner files visibility",
   "main": "index.js",
   "license": "UNLICENSED",
   "scripts": {
